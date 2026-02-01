@@ -1,0 +1,3310 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BioFlow - Demo Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#050508;
+      --panel:#0a0d14;
+      --card:#161a2e;
+      --text:#e2e8f0;
+      --muted:#94a3b8;
+      --primary:#3b82f6;
+      --success:#10b981;
+      --warning:#f59e0b;
+      --danger:#ef4444;
+      --cyan:#22d3ee;
+      --emerald:#10b981;
+      --purple:#a855f7;
+      --border:rgba(255,255,255,.08);
+    }
+    
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+    
+    body{
+      font-family:'Syne',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow:hidden;
+      height:100vh;
+    }
+    
+    /* Background effects */
+    body::before{
+      content:'';
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background-image:
+        linear-gradient(rgba(34,211,238,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,.02) 1px, transparent 1px);
+      background-size:40px 40px;
+      pointer-events:none;
+      z-index:0;
+    }
+    
+    .glow-effect{
+      position:fixed;
+      width:600px;
+      height:600px;
+      border-radius:50%;
+      filter:blur(120px);
+      opacity:.12;
+      pointer-events:none;
+      z-index:0;
+    }
+    
+    .glow-1{
+      background:var(--cyan);
+      top:-200px;
+      right:-200px;
+      animation:float 25s ease-in-out infinite;
+    }
+    
+    .glow-2{
+      background:var(--emerald);
+      bottom:-200px;
+      left:-200px;
+      animation:float 25s ease-in-out infinite;
+      animation-delay:-12s;
+    }
+    
+    @keyframes float{
+      0%,100%{transform:translate(0,0) scale(1)}
+      25%{transform:translate(30px,-30px) scale(1.1)}
+      50%{transform:translate(-30px,30px) scale(.9)}
+      75%{transform:translate(30px,30px) scale(1.05)}
+    }
+    
+    /* Header mejorado */
+    .header{
+      background:rgba(10,13,20,.85);
+      backdrop-filter:blur(16px) saturate(180%);
+      padding:12px 20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border-bottom:1px solid var(--border);
+      height:60px;
+      position:relative;
+      z-index:100;
+      box-shadow:0 4px 20px rgba(0,0,0,.2);
+    }
+    
+    .logo-section{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    
+    .header-isotipo{
+      width:36px;
+      height:36px;
+      transition:transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      filter:drop-shadow(0 0 8px rgba(34,211,238,0.3));
+    }
+    
+    .header-isotipo:hover{
+      transform:rotate(360deg) scale(1.1);
+    }
+    
+    .title-section h1{
+      font-size:18px;
+      font-weight:700;
+      color:var(--text);
+      margin-bottom:2px;
+      font-family:'Space Mono',monospace;
+    }
+    
+    .title-section p{
+      color:var(--muted);
+      font-size:11px;
+      font-weight:500;
+    }
+    
+    .controls{
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    
+    .btn{
+      padding:8px 16px;
+      border:none;
+      border-radius:8px;
+      font-family:'Syne',sans-serif;
+      font-size:12px;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      display:flex;
+      align-items:center;
+      gap:6px;
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .btn::before{
+      content:'';
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:0;
+      height:0;
+      border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      transform:translate(-50%,-50%);
+      transition:width 0.5s, height 0.5s;
+    }
+    
+    .btn:hover::before{
+      width:200px;
+      height:200px;
+    }
+    
+    .btn span{
+      position:relative;
+      z-index:1;
+    }
+    
+    .btn-primary{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      color:var(--bg);
+      box-shadow:0 4px 16px rgba(34,211,238,0.3);
+    }
+    
+    .btn-primary:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 24px rgba(34,211,238,0.5);
+    }
+    
+    .btn-secondary{
+      background:var(--card);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    
+    .btn-secondary:hover{
+      background:rgba(255,255,255,0.08);
+      border-color:var(--cyan);
+    }
+    
+    .phase-badge{
+      padding:6px 14px;
+      background:rgba(34,211,238,0.1);
+      border-radius:6px;
+      font-family:'Space Mono',monospace;
+      font-size:11px;
+      color:var(--cyan);
+      font-weight:700;
+      border:1px solid rgba(34,211,238,.3);
+      backdrop-filter:blur(10px);
+      animation:badgePulse 3s ease infinite;
+    }
+    
+    @keyframes badgePulse{
+      0%,100%{box-shadow:0 0 0 rgba(34,211,238,0.3)}
+      50%{box-shadow:0 0 15px rgba(34,211,238,0.5)}
+    }
+    
+    /* Layout principal más espacioso */
+    .main-container{
+      display:grid;
+      grid-template-columns:1fr 380px;
+      grid-template-rows:1fr auto;
+      gap:20px;
+      padding:20px;
+      height:calc(100vh - 60px);
+      position:relative;
+      z-index:1;
+    }
+    
+    .viz-panel{
+      background:rgba(10,13,20,.6);
+      backdrop-filter:blur(16px) saturate(180%);
+      border-radius:16px;
+      border:1px solid var(--border);
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+      grid-row:1 / 3;
+      box-shadow:0 8px 32px rgba(0,0,0,.3);
+      transition:all 0.3s ease;
+    }
+    
+    .viz-panel:hover{
+      border-color:rgba(34,211,238,0.3);
+      box-shadow:0 12px 48px rgba(34,211,238,.15);
+    }
+    
+    .viz-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:12px;
+      padding-bottom:10px;
+      border-bottom:1px solid var(--border);
+    }
+    
+    .viz-title{
+      font-size:15px;
+      font-weight:700;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    
+    .viz-title::before{
+      content:'';
+      width:4px;
+      height:20px;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      border-radius:2px;
+    }
+    
+    .system-badge{
+      padding:6px 12px;
+      background:rgba(255,255,255,0.05);
+      backdrop-filter:blur(10px);
+      border-radius:6px;
+      font-size:11px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:7px;
+      border:1px solid var(--border);
+    }
+    
+    .status-dot{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:var(--success);
+      animation:pulse 2s ease infinite;
+      box-shadow:0 0 10px currentColor;
+    }
+    
+    .status-dot.alert{
+      background:var(--danger);
+    }
+    
+    .status-dot.warning{
+      background:var(--warning);
+    }
+    
+    @keyframes pulse{
+      0%,100%{opacity:1;transform:scale(1)}
+      50%{opacity:0.6;transform:scale(1.2)}
+    }
+    
+    .viz-area{
+      flex:1;
+      background:rgba(22,26,46,0.4);
+      border-radius:8px;
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:0;
+      border:1px solid var(--border);
+      overflow:hidden;
+    }
+    
+    /* Right sidebar ahora es un control de paneles flotantes */
+    .floating-controls{
+      position:fixed;
+      top:80px;
+      right:20px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      z-index:150;
+    }
+    
+    .control-btn{
+      width:56px;
+      height:56px;
+      background:rgba(10,13,20,.9);
+      backdrop-filter:blur(16px) saturate(180%);
+      border-radius:14px;
+      border:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:24px;
+      cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow:0 4px 20px rgba(0,0,0,.3);
+      position:relative;
+    }
+    
+    .control-btn::before{
+      content:attr(data-tooltip);
+      position:absolute;
+      right:70px;
+      background:rgba(10,13,20,.95);
+      backdrop-filter:blur(16px);
+      color:var(--text);
+      padding:8px 14px;
+      border-radius:8px;
+      font-size:12px;
+      font-weight:600;
+      white-space:nowrap;
+      opacity:0;
+      pointer-events:none;
+      transition:all 0.3s ease;
+      border:1px solid var(--border);
+      box-shadow:0 4px 16px rgba(0,0,0,.4);
+      z-index:10;
+      font-family:'Syne',sans-serif;
+    }
+    
+    .control-btn:hover::before{
+      opacity:1;
+      right:75px;
+    }
+    
+    .control-btn:hover{
+      transform:translateX(-8px) scale(1.05);
+      border-color:var(--cyan);
+      box-shadow:0 8px 32px rgba(34,211,238,.3);
+    }
+    
+    .control-btn.active{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      border-color:transparent;
+    }
+    
+    .control-btn.active::after{
+      content:'';
+      position:absolute;
+      top:50%;
+      right:-8px;
+      width:0;
+      height:0;
+      border-top:8px solid transparent;
+      border-bottom:8px solid transparent;
+      border-right:8px solid rgba(10,13,20,.9);
+      transform:translateY(-50%);
+    }
+    
+    .control-btn.active::after{
+      content:'';
+      position:absolute;
+      top:50%;
+      right:-10px;
+      width:0;
+      height:0;
+      border-top:10px solid transparent;
+      border-bottom:10px solid transparent;
+      border-right:10px solid rgba(10,13,20,.9);
+      transform:translateY(-50%);
+      filter:drop-shadow(-2px 0 4px rgba(0,0,0,.3));
+    }
+    
+    /* Indicador de cantidad de paneles abiertos */
+    .panels-indicator{
+      position:fixed;
+      bottom:20px;
+      right:20px;
+      background:rgba(10,13,20,.9);
+      backdrop-filter:blur(16px) saturate(180%);
+      border-radius:12px;
+      border:1px solid var(--border);
+      padding:12px 16px;
+      display:none;
+      align-items:center;
+      gap:10px;
+      z-index:160;
+      box-shadow:0 4px 20px rgba(0,0,0,.3);
+      animation:slideInBottom 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .panels-indicator.visible{
+      display:flex;
+    }
+    
+    @keyframes slideInBottom{
+      from{
+        transform:translateY(100px);
+        opacity:0;
+      }
+      to{
+        transform:translateY(0);
+        opacity:1;
+      }
+    }
+    
+    .panels-indicator-icon{
+      font-size:20px;
+    }
+    
+    .panels-visual{
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      width:20px;
+      height:32px;
+    }
+    
+    .panel-bar{
+      flex:1;
+      background:rgba(255,255,255,.1);
+      border-radius:2px;
+      transition:all 0.3s ease;
+    }
+    
+    .panel-bar.active{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      box-shadow:0 0 8px rgba(34,211,238,.5);
+    }
+    
+    .panel-bar:nth-child(1).active{
+      background:var(--cyan);
+    }
+    
+    .panel-bar:nth-child(2).active{
+      background:var(--warning);
+    }
+    
+    .panel-bar:nth-child(3).active{
+      background:var(--emerald);
+    }
+    
+    .panels-indicator-text{
+      font-size:13px;
+      font-weight:700;
+      color:var(--text);
+    }
+    
+    .panels-indicator-count{
+      font-family:'Space Mono',monospace;
+      font-size:18px;
+      font-weight:700;
+      color:var(--cyan);
+      min-width:24px;
+      text-align:center;
+    }
+    
+    .panels-indicator-close{
+      background:rgba(239,68,68,.2);
+      border:none;
+      color:var(--danger);
+      padding:4px 10px;
+      border-radius:6px;
+      font-size:11px;
+      cursor:pointer;
+      transition:all 0.2s ease;
+      font-weight:700;
+      margin-left:8px;
+    }
+    
+    .panels-indicator-close:hover{
+      background:var(--danger);
+      color:white;
+      transform:scale(1.05);
+    }
+    
+    .control-badge{
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      width:20px;
+      height:20px;
+      background:var(--danger);
+      border-radius:50%;
+      font-size:11px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      animation:badgePop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow:0 2px 8px rgba(239,68,68,.5);
+    }
+    
+    @keyframes badgePop{
+      from{
+        transform:scale(0);
+      }
+      to{
+        transform:scale(1);
+      }
+    }
+    
+    /* Paneles deslizables - apilamiento vertical */
+    .slide-panel{
+      position:fixed;
+      top:80px;
+      right:-450px;
+      width:420px;
+      max-height:calc(100vh - 100px);
+      background:rgba(10,13,20,.95);
+      backdrop-filter:blur(20px) saturate(180%);
+      border-radius:16px 0 0 16px;
+      border:1px solid var(--border);
+      border-right:none;
+      box-shadow:-8px 0 40px rgba(0,0,0,.5);
+      transition:all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      z-index:140;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    
+    .slide-panel.open{
+      right:0;
+    }
+    
+    /* Apilamiento vertical - paneles se comprimen en altura */
+    .slide-panel.open.stacked-1{
+      top:80px;
+      max-height:calc((100vh - 100px) / 2 - 6px);
+      z-index:141;
+    }
+    
+    .slide-panel.open.stacked-2{
+      top:calc(50vh - 4px);
+      max-height:calc((100vh - 100px) / 2 - 6px);
+      z-index:141;
+    }
+    
+    /* Con 3 paneles, cada uno ocupa 1/3 de la altura */
+    .slide-panel.open.stacked-triple-1{
+      top:80px;
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    .slide-panel.open.stacked-triple-2{
+      top:calc(80px + (100vh - 100px) / 3 + 4px);
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    .slide-panel.open.stacked-triple-3{
+      top:calc(80px + 2 * (100vh - 100px) / 3 + 8px);
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    /* Con 3 paneles, cada uno ocupa 1/3 de la altura */
+    .slide-panel.open.stacked-triple-1{
+      top:80px;
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    .slide-panel.open.stacked-triple-2{
+      top:calc(80px + (100vh - 100px) / 3 + 4px);
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    .slide-panel.open.stacked-triple-3{
+      top:calc(80px + 2 * (100vh - 100px) / 3 + 8px);
+      max-height:calc((100vh - 100px) / 3 - 8px);
+      z-index:141;
+    }
+    
+    /* Separador visual entre paneles */
+    .slide-panel.open.stacked-1::after,
+    .slide-panel.open.stacked-triple-1::after,
+    .slide-panel.open.stacked-triple-2::after{
+      content:'';
+      position:absolute;
+      bottom:-4px;
+      left:0;
+      right:0;
+      height:4px;
+      background:linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity:0.3;
+      z-index:10;
+    }
+    
+    /* Indicador de posición en el panel */
+    .slide-panel.open.stacked-1 .slide-panel-header::before,
+    .slide-panel.open.stacked-2 .slide-panel-header::before,
+    .slide-panel.open.stacked-triple-1 .slide-panel-header::before,
+    .slide-panel.open.stacked-triple-2 .slide-panel-header::before,
+    .slide-panel.open.stacked-triple-3 .slide-panel-header::before{
+      content:'';
+      position:absolute;
+      left:8px;
+      top:50%;
+      transform:translateY(-50%);
+      width:3px;
+      height:24px;
+      background:var(--cyan);
+      border-radius:2px;
+    }
+    
+    .slide-panel.open.stacked-2 .slide-panel-header::before{
+      background:var(--emerald);
+    }
+    
+    .slide-panel.open.stacked-triple-2 .slide-panel-header::before{
+      background:var(--warning);
+    }
+    
+    .slide-panel.open.stacked-triple-3 .slide-panel-header::before{
+      background:var(--emerald);
+    }
+    
+    .slide-panel-header{
+      padding:20px 24px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(0,0,0,.3);
+      position:relative;
+    }
+    
+    .slide-panel.open.stacked-1 .slide-panel-header,
+    .slide-panel.open.stacked-2 .slide-panel-header,
+    .slide-panel.open.stacked-triple-1 .slide-panel-header,
+    .slide-panel.open.stacked-triple-2 .slide-panel-header,
+    .slide-panel.open.stacked-triple-3 .slide-panel-header{
+      padding-left:32px;
+    }
+    
+    .slide-panel-title{
+      font-size:18px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    
+    .slide-panel-close{
+      width:36px;
+      height:36px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--border);
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-size:20px;
+    }
+    
+    .slide-panel-close:hover{
+      background:var(--danger);
+      border-color:var(--danger);
+      transform:rotate(90deg);
+    }
+    
+    .slide-panel-content{
+      flex:1;
+      overflow-y:auto;
+      padding:20px 24px;
+    }
+    
+    .slide-panel-content::-webkit-scrollbar{
+      width:6px;
+    }
+    
+    .slide-panel-content::-webkit-scrollbar-track{
+      background:rgba(255,255,255,.03);
+    }
+    
+    .slide-panel-content::-webkit-scrollbar-thumb{
+      background:var(--card);
+      border-radius:3px;
+    }
+    
+    .slide-panel-content::-webkit-scrollbar-thumb:hover{
+      background:rgba(34,211,238,0.3);
+    }
+    
+    /* Right sidebar original eliminado */
+    .right-sidebar{
+      display:none;
+    }
+    
+    .bottom-upload{
+      display:none;
+    }
+    
+    /* Panel styles */
+    .panel{
+      background:rgba(10,13,20,.6);
+      backdrop-filter:blur(16px) saturate(180%);
+      border-radius:12px;
+      border:1px solid var(--border);
+      padding:12px;
+      box-shadow:0 4px 20px rgba(0,0,0,.2);
+      transition:all 0.3s ease;
+    }
+    
+    .panel:hover{
+      border-color:rgba(34,211,238,0.2);
+      box-shadow:0 6px 28px rgba(0,0,0,.3);
+    }
+    
+    .panel-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:10px;
+      padding-bottom:8px;
+      border-bottom:1px solid var(--border);
+    }
+    
+    .panel-title{
+      font-size:13px;
+      font-weight:700;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    
+    .panel-action{
+      font-size:10px;
+      color:var(--muted);
+      background:rgba(255,255,255,.05);
+      border:none;
+      padding:4px 10px;
+      border-radius:4px;
+      cursor:pointer;
+      transition:all 0.2s ease;
+      font-weight:600;
+    }
+    
+    .panel-action:hover{
+      background:var(--cyan);
+      color:var(--bg);
+      transform:translateY(-1px);
+    }
+    
+    /* Ventanas emergentes modales */
+    .modal-overlay{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      bottom:0;
+      background:rgba(0,0,0,.75);
+      backdrop-filter:blur(8px);
+      z-index:180;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      animation:fadeIn 0.3s ease;
+    }
+    
+    .modal-overlay.visible{
+      display:flex;
+    }
+    
+    .modal-window{
+      background:rgba(10,13,20,.98);
+      backdrop-filter:blur(20px) saturate(180%);
+      border:2px solid var(--border);
+      border-radius:20px;
+      padding:0;
+      max-width:700px;
+      width:90%;
+      max-height:85vh;
+      animation:modalSlideUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow:0 24px 80px rgba(0,0,0,.6);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+    }
+    
+    @keyframes modalSlideUp{
+      from{
+        transform:translateY(40px) scale(0.95);
+        opacity:0;
+      }
+      to{
+        transform:translateY(0) scale(1);
+        opacity:1;
+      }
+    }
+    
+    .modal-header{
+      padding:24px 28px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(0,0,0,.3);
+    }
+    
+    .modal-title{
+      font-size:20px;
+      font-weight:800;
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    
+    .modal-close{
+      width:40px;
+      height:40px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--border);
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      font-size:24px;
+    }
+    
+    .modal-close:hover{
+      background:var(--danger);
+      border-color:var(--danger);
+      transform:rotate(90deg) scale(1.1);
+    }
+    
+    .modal-body{
+      flex:1;
+      overflow-y:auto;
+      padding:28px;
+    }
+    
+    .modal-body::-webkit-scrollbar{
+      width:8px;
+    }
+    
+    .modal-body::-webkit-scrollbar-track{
+      background:rgba(255,255,255,.03);
+    }
+    
+    .modal-body::-webkit-scrollbar-thumb{
+      background:var(--card);
+      border-radius:4px;
+    }
+    
+    .modal-footer{
+      padding:20px 28px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:12px;
+      background:rgba(0,0,0,.2);
+    }
+    
+    /* Steps con más espacio */
+    .steps-list{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      max-height:200px;
+      overflow-y:auto;
+    }
+    
+    .steps-list::-webkit-scrollbar{
+      width:4px;
+    }
+    
+    .steps-list::-webkit-scrollbar-thumb{
+      background:var(--card);
+      border-radius:2px;
+    }
+    
+    .step{
+      padding:16px 18px;
+      border-left:4px solid rgba(255,255,255,.1);
+      background:rgba(255,255,255,.02);
+      border-radius:0 10px 10px 0;
+      transition:all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      opacity:0.4;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      cursor:pointer;
+    }
+    
+    .step:hover{
+      opacity:0.7;
+      transform:translateX(4px);
+    }
+    
+    .step.active{
+      opacity:1;
+      border-left-color:var(--cyan);
+      background:rgba(34,211,238,.08);
+      transform:translateX(6px);
+      box-shadow:0 4px 16px rgba(34,211,238,0.2);
+    }
+    
+    .step.completed{
+      opacity:0.6;
+      border-left-color:var(--success);
+    }
+    
+    .step-num{
+      width:32px;
+      height:32px;
+      background:rgba(255,255,255,.08);
+      border-radius:50%;
+      font-weight:700;
+      font-size:14px;
+      color:var(--muted);
+      flex-shrink:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family:'Space Mono',monospace;
+      transition:all 0.3s ease;
+    }
+    
+    .step.active .step-num{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      color:var(--bg);
+      transform:scale(1.15);
+    }
+    
+    .step.completed .step-num{
+      background:var(--success);
+      color:white;
+    }
+    
+    .step-info{
+      flex:1;
+      min-width:0;
+    }
+    
+    .step-name{
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:4px;
+    }
+    
+    .step-desc{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.5;
+    }
+    
+    /* Metrics con más espacio */
+    .metrics-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    
+    .metric{
+      background:rgba(22,26,46,0.4);
+      border-radius:12px;
+      padding:16px 14px;
+      position:relative;
+      border:1px solid var(--border);
+      transition:all 0.3s ease;
+      overflow:hidden;
+    }
+    
+    .metric::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      height:2px;
+      background:transparent;
+      transition:all 0.3s ease;
+    }
+    
+    .metric.ok::before{
+      background:var(--success);
+    }
+    
+    .metric.warning::before{
+      background:var(--warning);
+    }
+    
+    .metric.alert::before{
+      background:var(--danger);
+      animation:alert-glow 1.5s ease infinite;
+    }
+    
+    @keyframes alert-glow{
+      0%,100%{box-shadow:0 0 0 rgba(239,68,68,.3)}
+      50%{box-shadow:0 0 20px rgba(239,68,68,.6)}
+    }
+    
+    .metric:hover{
+      transform:translateY(-2px);
+      border-color:rgba(34,211,238,0.3);
+    }
+    
+    .metric-label{
+      font-size:11px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.1em;
+      margin-bottom:8px;
+      font-weight:700;
+    }
+    
+    .metric-value{
+      font-family:'Space Mono',monospace;
+      font-size:28px;
+      font-weight:700;
+      color:var(--text);
+      display:flex;
+      align-items:baseline;
+      gap:6px;
+    }
+    
+    .metric-unit{
+      font-size:14px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    
+    .metric-bar{
+      height:4px;
+      background:rgba(255,255,255,.08);
+      border-radius:2px;
+      overflow:hidden;
+      margin-top:8px;
+    }
+    
+    .metric-fill{
+      height:100%;
+      transition:all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      border-radius:2px;
+    }
+    
+    .metric.ok .metric-fill{
+      background:linear-gradient(90deg, var(--success), var(--emerald));
+    }
+    
+    .metric.warning .metric-fill{
+      background:linear-gradient(90deg, var(--warning), #fbbf24);
+    }
+    
+    .metric.alert .metric-fill{
+      background:linear-gradient(90deg, var(--danger), #dc2626);
+    }
+    
+    /* Events con más espacio */
+    .events-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:none;
+      overflow-y:visible;
+    }
+    
+    .events-list::-webkit-scrollbar{
+      width:4px;
+    }
+    
+    .events-list::-webkit-scrollbar-thumb{
+      background:var(--card);
+      border-radius:2px;
+    }
+    
+    .event{
+      padding:12px 14px;
+      background:rgba(0,0,0,.3);
+      border-left:4px solid var(--cyan);
+      border-radius:0 8px 8px 0;
+      animation:slideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      transition:all 0.3s ease;
+    }
+    
+    .event:hover{
+      transform:translateX(6px);
+      background:rgba(34,211,238,.05);
+    }
+    
+    @keyframes slideIn{
+      from{
+        opacity:0;
+        transform:translateX(-20px);
+      }
+      to{
+        opacity:1;
+        transform:translateX(0);
+      }
+    }
+    
+    .event.success{
+      border-left-color:var(--success);
+    }
+    
+    .event.warning{
+      border-left-color:var(--warning);
+    }
+    
+    .event.danger{
+      border-left-color:var(--danger);
+    }
+    
+    .event-time{
+      font-size:10px;
+      color:var(--muted);
+      margin-bottom:4px;
+      font-family:'Space Mono',monospace;
+      font-weight:600;
+    }
+    
+    .event-msg{
+      font-size:13px;
+      color:var(--text);
+      line-height:1.6;
+      font-weight:500;
+    }
+    
+    /* Decision modal mejorado */
+    .decision-overlay{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      bottom:0;
+      background:rgba(0,0,0,.85);
+      backdrop-filter:blur(8px);
+      z-index:200;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      animation:fadeIn 0.3s ease;
+    }
+    
+    .decision-overlay.visible{
+      display:flex;
+    }
+    
+    @keyframes fadeIn{
+      from{opacity:0}
+      to{opacity:1}
+    }
+    
+    .decision-modal{
+      background:var(--panel);
+      border:2px solid var(--cyan);
+      border-radius:16px;
+      padding:24px;
+      max-width:520px;
+      width:90%;
+      animation:slideUp 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      box-shadow:0 24px 80px rgba(0,0,0,.6), 0 0 60px rgba(34,211,238,0.2);
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .decision-modal::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:100%;
+      background:linear-gradient(135deg, rgba(34,211,238,0.1), transparent);
+      pointer-events:none;
+    }
+    
+    @keyframes slideUp{
+      from{
+        transform:translateY(40px) scale(0.95);
+        opacity:0;
+      }
+      to{
+        transform:translateY(0) scale(1);
+        opacity:1;
+      }
+    }
+    
+    .decision-header{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:20px;
+      padding-bottom:14px;
+      border-bottom:1px solid var(--border);
+      position:relative;
+      z-index:1;
+    }
+    
+    .decision-icon{
+      font-size:36px;
+      animation:bounce 1.2s ease infinite;
+    }
+    
+    @keyframes bounce{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    
+    .decision-header-text h3{
+      font-size:18px;
+      font-weight:800;
+      margin-bottom:4px;
+    }
+    
+    .decision-header-text p{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:500;
+    }
+    
+    .decision-content{
+      margin-bottom:20px;
+      position:relative;
+      z-index:1;
+    }
+    
+    .decision-scenario{
+      background:rgba(0,0,0,.4);
+      border-radius:8px;
+      padding:14px;
+      margin-bottom:14px;
+      border:1px solid var(--border);
+    }
+    
+    .scenario-label{
+      font-size:10px;
+      color:var(--cyan);
+      text-transform:uppercase;
+      letter-spacing:0.1em;
+      margin-bottom:8px;
+      font-weight:800;
+    }
+    
+    .scenario-text{
+      font-size:13px;
+      line-height:1.6;
+      color:var(--text);
+      margin-bottom:12px;
+      font-weight:500;
+    }
+    
+    .scenario-metrics{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+    
+    .scenario-metric{
+      background:rgba(0,0,0,.4);
+      padding:8px 10px;
+      border-radius:6px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      border:1px solid var(--border);
+    }
+    
+    .scenario-metric-label{
+      font-size:10px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    
+    .scenario-metric-value{
+      font-family:'Space Mono',monospace;
+      font-size:13px;
+      font-weight:700;
+    }
+    
+    .scenario-metric-value.good{
+      color:var(--success);
+    }
+    
+    .scenario-metric-value.bad{
+      color:var(--danger);
+    }
+    
+    .scenario-metric-value.warn{
+      color:var(--warning);
+    }
+    
+    .decision-suggestion{
+      background:rgba(16,185,129,.12);
+      border-left:4px solid var(--success);
+      padding:12px 14px;
+      border-radius:6px;
+      border:1px solid rgba(16,185,129,0.3);
+    }
+    
+    .suggestion-label{
+      font-size:10px;
+      color:var(--success);
+      text-transform:uppercase;
+      letter-spacing:0.1em;
+      margin-bottom:6px;
+      font-weight:800;
+    }
+    
+    .suggestion-text{
+      font-size:12px;
+      line-height:1.6;
+      color:var(--text);
+      font-weight:500;
+    }
+    
+    .decision-actions{
+      display:flex;
+      gap:10px;
+      position:relative;
+      z-index:1;
+    }
+    
+    .decision-actions button{
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:8px;
+      font-family:'Syne',sans-serif;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .decision-actions button::before{
+      content:'';
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:0;
+      height:0;
+      border-radius:50%;
+      background:rgba(255,255,255,0.2);
+      transform:translate(-50%,-50%);
+      transition:width 0.5s, height 0.5s;
+    }
+    
+    .decision-actions button:hover::before{
+      width:200px;
+      height:200px;
+    }
+    
+    .btn-accept{
+      background:linear-gradient(135deg, var(--success), var(--emerald));
+      color:white;
+      box-shadow:0 4px 16px rgba(16,185,129,0.3);
+    }
+    
+    .btn-accept:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 24px rgba(16,185,129,0.5);
+    }
+    
+    .btn-manual{
+      background:linear-gradient(135deg, var(--warning), #fbbf24);
+      color:white;
+      box-shadow:0 4px 16px rgba(245,158,11,0.3);
+    }
+    
+    .btn-manual:hover{
+      transform:translateY(-2px);
+      box-shadow:0 6px 24px rgba(245,158,11,0.5);
+    }
+    
+    .btn-dismiss{
+      background:var(--card);
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+    
+    .btn-dismiss:hover{
+      background:rgba(255,255,255,0.08);
+      transform:translateY(-2px);
+    }
+    
+    /* Progress bar mejorado */
+    .progress-bar{
+      position:absolute;
+      bottom:12px;
+      left:12px;
+      right:12px;
+      background:rgba(0,0,0,.7);
+      backdrop-filter:blur(16px);
+      border-radius:8px;
+      padding:10px 12px;
+      z-index:10;
+      border:1px solid var(--border);
+    }
+    
+    .progress-label{
+      font-size:10px;
+      color:var(--muted);
+      margin-bottom:6px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+    }
+    
+    .progress-track{
+      height:6px;
+      background:rgba(255,255,255,.08);
+      border-radius:4px;
+      overflow:hidden;
+    }
+    
+    .progress-fill{
+      height:100%;
+      background:linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition:width 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      border-radius:4px;
+      box-shadow:0 0 12px rgba(34,211,238,.6);
+      position:relative;
+    }
+    
+    .progress-fill::after{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      bottom:0;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation:shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer{
+      0%{transform:translateX(-100%)}
+      100%{transform:translateX(100%)}
+    }
+    
+    /* SVG elements mejorados */
+    .pipe{
+      fill:none;
+      stroke:#2a3142;
+      stroke-width:4;
+      transition:all 0.3s ease;
+    }
+    
+    .flow{
+      fill:none;
+      stroke:var(--cyan);
+      stroke-width:3;
+      stroke-dasharray:12 6;
+      opacity:0.8;
+      animation:flow-normal 2s linear infinite;
+      filter:drop-shadow(0 0 4px currentColor);
+    }
+    
+    .flow.high{
+      stroke:var(--danger);
+      stroke-width:5;
+      opacity:1;
+      animation:flow-fast 1s linear infinite;
+    }
+    
+    .flow.optimized{
+      stroke:var(--success);
+      stroke-width:2.5;
+      animation:flow-slow 3s linear infinite;
+    }
+    
+    @keyframes flow-normal{
+      to{stroke-dashoffset:-180}
+    }
+    
+    @keyframes flow-fast{
+      to{stroke-dashoffset:-180}
+    }
+    
+    @keyframes flow-slow{
+      to{stroke-dashoffset:-180}
+    }
+    
+    .node{
+      fill:var(--card);
+      stroke:#4a5568;
+      stroke-width:2;
+      transition:all 0.3s ease;
+    }
+    
+    .node:hover{
+      fill:rgba(34,211,238,0.1);
+      stroke:var(--cyan);
+    }
+    
+    .node-label{
+      fill:var(--text);
+      font-family:'Syne',sans-serif;
+      font-size:11px;
+      font-weight:700;
+    }
+    
+    .node-sublabel{
+      fill:var(--muted);
+      font-size:9px;
+      font-weight:600;
+    }
+    
+    .pump{
+      fill:rgba(59,130,246,.2);
+      stroke:var(--primary);
+      stroke-width:2;
+    }
+    
+    .pump.active{
+      animation:pump-beat 1s ease infinite;
+    }
+    
+    @keyframes pump-beat{
+      0%,100%{transform:scale(1)}
+      50%{transform:scale(1.08)}
+    }
+    
+    .valve{
+      fill:var(--card);
+      stroke:#4a5568;
+      stroke-width:2;
+      transition:all 0.3s ease;
+    }
+    
+    .valve.problem{
+      stroke:var(--danger);
+      fill:rgba(239,68,68,.2);
+      animation:valve-alert 1s ease infinite;
+    }
+    
+    @keyframes valve-alert{
+      0%,100%{opacity:1}
+      50%{opacity:0.5}
+    }
+    
+    .sensor{
+      fill:rgba(168,85,247,.2);
+      stroke:var(--purple);
+      stroke-width:1.5;
+    }
+    
+    .sensor.active{
+      fill:rgba(168,85,247,.4);
+    }
+    
+    .filter{
+      fill:rgba(245,158,11,.2);
+      stroke:var(--warning);
+      stroke-width:2;
+    }
+    
+    .heater{
+      fill:rgba(239,68,68,.2);
+      stroke:var(--danger);
+      stroke-width:2;
+    }
+    
+    .leak{
+      opacity:0;
+      transition:opacity 0.5s ease;
+    }
+    
+    .leak.visible{
+      opacity:1;
+    }
+    
+    .drop{
+      fill:var(--cyan);
+      animation:drip 1.2s ease-in infinite;
+      filter:drop-shadow(0 0 4px var(--cyan));
+    }
+    
+    .drop:nth-child(2){
+      animation-delay:.3s;
+    }
+    
+    .drop:nth-child(3){
+      animation-delay:.6s;
+    }
+    
+    @keyframes drip{
+      0%{
+        opacity:0;
+        transform:translateY(0);
+      }
+      20%{
+        opacity:1;
+      }
+      80%{
+        opacity:1;
+        transform:translateY(18px);
+      }
+      100%{
+        opacity:0;
+        transform:translateY(22px);
+      }
+    }
+    
+    .pressure-indicator{
+      font-family:'Space Mono',monospace;
+      font-size:11px;
+      font-weight:700;
+      fill:var(--text);
+    }
+    
+    .pressure-indicator.high{
+      fill:var(--danger);
+    }
+    
+    .pressure-indicator.ok{
+      fill:var(--success);
+    }
+    
+    /* State badges */
+    .state-badges{
+      position:absolute;
+      bottom:80px;
+      right:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      z-index:10;
+    }
+    
+    .state-badge{
+      background:rgba(0,0,0,.7);
+      backdrop-filter:blur(16px);
+      padding:8px 12px;
+      border-radius:8px;
+      border:1px solid var(--border);
+      font-size:11px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      transition:all 0.3s ease;
+    }
+    
+    .state-badge:hover{
+      border-color:var(--cyan);
+      transform:translateX(-4px);
+    }
+    
+    .state-badge-label{
+      color:var(--muted);
+      font-weight:700;
+      font-size:10px;
+    }
+    
+    .state-badge-value{
+      font-family:'Space Mono',monospace;
+      color:var(--text);
+      font-weight:700;
+    }
+    
+    .state-badge.active{
+      border-color:var(--success);
+    }
+    
+    .state-badge.warning{
+      border-color:var(--warning);
+    }
+    
+    .state-badge.alert{
+      border-color:var(--danger);
+      animation:badge-pulse 1.5s ease infinite;
+    }
+    
+    @keyframes badge-pulse{
+      0%,100%{
+        box-shadow:0 0 0 rgba(239,68,68,.3);
+      }
+      50%{
+        box-shadow:0 0 20px rgba(239,68,68,.7);
+      }
+    }
+    
+    /* Upload section mejorada */
+    .upload-section{
+      background:rgba(0,0,0,.4);
+      border-radius:8px;
+      padding:12px;
+      border:1px solid var(--border);
+    }
+    
+    .upload-header{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    
+    .upload-icon{
+      font-size:20px;
+    }
+    
+    .upload-info h4{
+      font-size:12px;
+      font-weight:700;
+      margin-bottom:2px;
+    }
+    
+    .upload-info p{
+      font-size:9px;
+      color:var(--muted);
+      font-weight:500;
+    }
+    
+    .upload-zone{
+      border:2px dashed var(--border);
+      border-radius:8px;
+      padding:12px;
+      text-align:center;
+      cursor:pointer;
+      transition:all 0.3s ease;
+      background:rgba(0,0,0,.2);
+      margin-bottom:8px;
+    }
+    
+    .upload-zone:hover{
+      border-color:var(--cyan);
+      background:rgba(34,211,238,.05);
+    }
+    
+    .upload-zone.dragover{
+      border-color:var(--success);
+      background:rgba(16,185,129,.1);
+      transform:scale(1.02);
+    }
+    
+    .upload-text{
+      font-size:10px;
+      color:var(--muted);
+      margin-bottom:4px;
+      font-weight:500;
+    }
+    
+    .upload-text strong{
+      color:var(--cyan);
+      font-weight:700;
+    }
+    
+    .upload-hint{
+      font-size:9px;
+      color:var(--muted);
+    }
+    
+    .file-input{
+      display:none;
+    }
+    
+    .uploaded-files{
+      display:flex;
+      flex-direction:column;
+      gap:5px;
+      max-height:60px;
+      overflow-y:auto;
+    }
+    
+    .uploaded-files::-webkit-scrollbar{
+      width:4px;
+    }
+    
+    .uploaded-files::-webkit-scrollbar-thumb{
+      background:var(--card);
+      border-radius:2px;
+    }
+    
+    .uploaded-file{
+      background:rgba(0,0,0,.4);
+      border-left:3px solid var(--success);
+      padding:6px 8px;
+      border-radius:0 6px 6px 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      animation:slideIn 0.3s ease;
+    }
+    
+    .file-info{
+      flex:1;
+      min-width:0;
+    }
+    
+    .file-name{
+      font-size:10px;
+      font-weight:700;
+      color:var(--text);
+      margin-bottom:2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    
+    .file-meta{
+      font-size:8px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    
+    .file-remove{
+      background:rgba(239,68,68,.2);
+      border:none;
+      color:var(--danger);
+      padding:4px 8px;
+      border-radius:4px;
+      font-size:9px;
+      cursor:pointer;
+      transition:all 0.2s ease;
+      margin-left:8px;
+      font-weight:700;
+    }
+    
+    .file-remove:hover{
+      background:var(--danger);
+      color:white;
+      transform:scale(1.1);
+    }
+    
+    .ml-stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:6px;
+      margin-top:8px;
+    }
+    
+    .ml-stat{
+      background:rgba(0,0,0,.4);
+      padding:8px;
+      border-radius:6px;
+      text-align:center;
+      border:1px solid var(--border);
+    }
+    
+    .ml-stat-value{
+      font-family:'Space Mono',monospace;
+      font-size:16px;
+      font-weight:700;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:2px;
+    }
+    
+    .ml-stat-label{
+      font-size:8px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+      font-weight:700;
+    }
+    
+    .processing{
+      display:none;
+      background:rgba(34,211,238,.1);
+      border:1px solid var(--cyan);
+      border-radius:6px;
+      padding:8px;
+      margin-top:8px;
+    }
+    
+    .processing.active{
+      display:block;
+      animation:slideIn 0.3s ease;
+    }
+    
+    .processing-text{
+      font-size:10px;
+      color:var(--cyan);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-weight:700;
+    }
+    
+    .spinner{
+      width:12px;
+      height:12px;
+      border:2px solid rgba(34,211,238,.3);
+      border-top-color:var(--cyan);
+      border-radius:50%;
+      animation:spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin{
+      to{transform:rotate(360deg)}
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-effect glow-1"></div>
+  <div class="glow-effect glow-2"></div>
+  
+  <div class="header">
+    <div class="logo-section">
+      <img src="imagenes/isotipo.png" alt="BioFlow" class="header-isotipo">
+      <div class="title-section">
+        <h1>BioFlow Demo</h1>
+        <p>Sistema de Optimización en Tiempo Real</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="phase-badge" id="phaseBadge">FASE 1</span>
+      <button class="btn btn-secondary" onclick="resetDemo()">
+        <span>Reiniciar</span>
+      </button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextPhase()">
+        <span>Siguiente</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="viz-panel">
+      <div class="viz-header">
+        <div class="viz-title">
+          <span>Visualización del Sistema</span>
+        </div>
+        <div class="system-badge">
+          <span class="status-dot" id="systemStatus"></span>
+          <span id="statusText">Sistema Operativo</span>
+        </div>
+      </div>
+      <div class="viz-area" id="svgContainer"></div>
+      <div class="progress-bar">
+        <div class="progress-label">Progreso de Optimización</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="state-badges">
+        <div class="state-badge active">
+          <span class="state-badge-label">Eficiencia:</span>
+          <span class="state-badge-value" id="efficiencyBadge">78%</span>
+        </div>
+        <div class="state-badge">
+          <span class="state-badge-label">Presión:</span>
+          <span class="state-badge-value" id="pressureBadge">2.8 BAR</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Indicador de paneles abiertos -->
+  <div class="panels-indicator" id="panelsIndicator">
+    <div class="panels-visual" id="panelsVisual">
+      <div class="panel-bar" id="panelBar1"></div>
+      <div class="panel-bar" id="panelBar2"></div>
+      <div class="panel-bar" id="panelBar3"></div>
+    </div>
+    <span class="panels-indicator-text">Paneles abiertos:</span>
+    <span class="panels-indicator-count" id="panelsCount">0</span>
+    <button class="panels-indicator-close" onclick="closeAllPanels()">Cerrar Todos</button>
+  </div>
+
+  <!-- Controles flotantes -->
+  <div class="floating-controls">
+    <div class="control-btn" data-tooltip="Proceso de Optimización" onclick="togglePanel('stepsPanel')">
+      🎯
+    </div>
+    <div class="control-btn" data-tooltip="Métricas del Sistema" onclick="togglePanel('metricsPanel')">
+      📊
+      <span class="control-badge" id="metricsBadge">4</span>
+    </div>
+    <div class="control-btn" data-tooltip="Eventos en Tiempo Real" onclick="togglePanel('eventsPanel')">
+      📡
+      <span class="control-badge" id="eventsBadge" style="display:none;">0</span>
+    </div>
+    <div class="control-btn" data-tooltip="Cargar Datos Históricos" onclick="openModal('uploadModal')">
+      📁
+    </div>
+    <div class="control-btn" data-tooltip="Análisis Predictivo" onclick="openModal('mlModal')">
+      🤖
+    </div>
+  </div>
+
+  <!-- Panel deslizable: Proceso -->
+  <div class="slide-panel" id="stepsPanel">
+    <div class="slide-panel-header">
+      <div class="slide-panel-title">
+        <span>🎯</span>
+        <span>Proceso de Optimización</span>
+      </div>
+      <div class="slide-panel-close" onclick="closePanel('stepsPanel')">×</div>
+    </div>
+    <div class="slide-panel-content">
+      <div class="steps-list" id="stepsList"></div>
+    </div>
+  </div>
+
+  <!-- Panel deslizable: Métricas -->
+  <div class="slide-panel" id="metricsPanel">
+    <div class="slide-panel-header">
+      <div class="slide-panel-title">
+        <span>📊</span>
+        <span>Métricas del Sistema</span>
+      </div>
+      <div class="slide-panel-close" onclick="closePanel('metricsPanel')">×</div>
+    </div>
+    <div class="slide-panel-content">
+      <div class="metrics-grid" id="metricsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Panel deslizable: Eventos -->
+  <div class="slide-panel" id="eventsPanel">
+    <div class="slide-panel-header">
+      <div class="slide-panel-title">
+        <span>📡</span>
+        <span>Eventos en Tiempo Real</span>
+      </div>
+      <div class="slide-panel-close" onclick="closePanel('eventsPanel')">×</div>
+    </div>
+    <div class="slide-panel-content">
+      <div class="events-list" id="eventsList"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Upload -->
+  <div class="modal-overlay" id="uploadModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>📁</span>
+          <span>Cargar Datos Históricos</span>
+        </div>
+        <div class="modal-close" onclick="closeModal('uploadModal')">×</div>
+      </div>
+      <div class="modal-body">
+        <div class="upload-section">
+          <div class="upload-header">
+            <span class="upload-icon">📁</span>
+            <div class="upload-info">
+              <h4>Cargar Datos Históricos</h4>
+              <p>CSV, Excel o JSON (máx. 10MB)</p>
+            </div>
+          </div>
+          <div class="upload-zone" id="uploadZone">
+            <div class="upload-text">
+              <strong>Arrastra archivos aquí</strong> o haz clic para seleccionar
+            </div>
+            <div class="upload-hint">Formatos soportados: CSV, XLSX, JSON</div>
+          </div>
+          <input type="file" class="file-input" id="fileInput" accept=".csv,.xlsx,.json" multiple>
+          <div class="uploaded-files" id="uploadedFiles"></div>
+          <div class="processing" id="processing">
+            <div class="processing-text">
+              <div class="spinner"></div>
+              <span>Procesando datos con ML...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('uploadModal')" style="flex:1;">
+          <span>Cancelar</span>
+        </button>
+        <button class="btn btn-primary" style="flex:2;">
+          <span>Procesar Datos</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ML Analytics -->
+  <div class="modal-overlay" id="mlModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>🤖</span>
+          <span>Análisis Predictivo</span>
+        </div>
+        <div class="modal-close" onclick="closeModal('mlModal')">×</div>
+      </div>
+      <div class="modal-body">
+        <div class="ml-stats">
+          <div class="ml-stat">
+            <div class="ml-stat-value" id="accuracy">94.2%</div>
+            <div class="ml-stat-label">Precisión</div>
+          </div>
+          <div class="ml-stat">
+            <div class="ml-stat-value" id="predictions">1,247</div>
+            <div class="ml-stat-label">Predicciones</div>
+          </div>
+          <div class="ml-stat">
+            <div class="ml-stat-value" id="models">3</div>
+            <div class="ml-stat-label">Modelos Activos</div>
+          </div>
+          <div class="ml-stat">
+            <div class="ml-stat-value" id="alerts">12</div>
+            <div class="ml-stat-label">Alertas</div>
+          </div>
+        </div>
+        <div style="margin-top:24px;">
+          <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text);">Modelos Activos</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div style="background:rgba(0,0,0,.3);padding:16px;border-radius:10px;border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:14px;">Detección de Anomalías</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--success);font-weight:700;">96.3%</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:96.3%;background:linear-gradient(90deg,var(--success),var(--emerald));border-radius:3px;"></div>
+              </div>
+            </div>
+            <div style="background:rgba(0,0,0,.3);padding:16px;border-radius:10px;border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:14px;">Predicción de Fallos</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--success);font-weight:700;">92.1%</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:92.1%;background:linear-gradient(90deg,var(--cyan),var(--primary));border-radius:3px;"></div>
+              </div>
+            </div>
+            <div style="background:rgba(0,0,0,.3);padding:16px;border-radius:10px;border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:14px;">Optimización de Rutas</span>
+                <span style="font-family:'Space Mono',monospace;color:var(--warning);font-weight:700;">88.7%</span>
+              </div>
+              <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;">
+                <div style="height:100%;width:88.7%;background:linear-gradient(90deg,var(--warning),#fbbf24);border-radius:3px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('mlModal')" style="flex:1;">
+          <span>Cerrar</span>
+        </button>
+        <button class="btn btn-primary" style="flex:1;">
+          <span>Entrenar Nuevo Modelo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="decision-overlay" id="decisionOverlay">
+    <div class="decision-modal">
+      <div class="decision-header">
+        <div class="decision-icon">⚠️</div>
+        <div class="decision-header-text">
+          <h3>Decisión Crítica Requerida</h3>
+          <p>El sistema ha detectado una anomalía</p>
+        </div>
+      </div>
+      <div class="decision-content">
+        <div class="decision-scenario">
+          <div class="scenario-label">Escenario Detectado</div>
+          <div class="scenario-text">
+            Se ha identificado una fuga en la válvula V2 que está causando pérdida de presión y reduciendo la eficiencia del sistema en un 15%.
+          </div>
+          <div class="scenario-metrics">
+            <div class="scenario-metric">
+              <span class="scenario-metric-label">Impacto Actual</span>
+              <span class="scenario-metric-value bad">-15%</span>
+            </div>
+            <div class="scenario-metric">
+              <span class="scenario-metric-label">Tiempo Crítico</span>
+              <span class="scenario-metric-value warn">2.5 hrs</span>
+            </div>
+            <div class="scenario-metric">
+              <span class="scenario-metric-label">Costo Proyectado</span>
+              <span class="scenario-metric-value bad">$3,200</span>
+            </div>
+            <div class="scenario-metric">
+              <span class="scenario-metric-label">Probabilidad</span>
+              <span class="scenario-metric-value warn">87%</span>
+            </div>
+          </div>
+        </div>
+        <div class="decision-suggestion">
+          <div class="suggestion-label">Recomendación del Sistema</div>
+          <div class="suggestion-text">
+            Activar ruta alternativa R2 y reducir flujo en 20% mientras se programa mantenimiento. Esta acción minimizará pérdidas y mantendrá operatividad al 92%.
+          </div>
+        </div>
+      </div>
+      <div class="decision-actions">
+        <button class="btn-accept" onclick="acceptDecision()">
+          <span>✓ Aceptar</span>
+        </button>
+        <button class="btn-manual" onclick="manualOverride()">
+          <span>⚙️ Manual</span>
+        </button>
+        <button class="btn-dismiss" onclick="dismissDecision()">
+          <span>Descartar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+let currentPhase=1;
+let openPanels=[];
+const maxPanels=3; // Máximo de paneles simultáneos
+
+const steps=[
+  {name:'Monitoreo Inicial',desc:'Recopilando datos de sensores en tiempo real'},
+  {name:'Detección de Anomalías',desc:'Analizando patrones inusuales con ML'},
+  {name:'Evaluación de Impacto',desc:'Calculando efectos en el sistema completo'},
+  {name:'Generación de Soluciones',desc:'Algoritmos bio-inspirados ejecutándose'},
+  {name:'Selección Óptima',desc:'Evaluando mejores alternativas disponibles'},
+  {name:'Implementación',desc:'Aplicando cambios al sistema'},
+  {name:'Validación',desc:'Verificando resultados obtenidos'},
+  {name:'Optimización Continua',desc:'Aprendizaje y ajuste fino permanente'}
+];
+
+// Funciones para paneles deslizables - MÚLTIPLES SIMULTÁNEOS
+function togglePanel(panelId){
+  const panel=document.getElementById(panelId);
+  const btn=event.currentTarget;
+  const isOpen=panel.classList.contains('open');
+  
+  if(isOpen){
+    // Cerrar este panel
+    closePanel(panelId);
+  }else{
+    // Abrir este panel
+    if(openPanels.length >= maxPanels){
+      // Si ya hay 3 paneles abiertos, cerrar el primero (el más antiguo)
+      const oldestPanel=openPanels.shift();
+      document.getElementById(oldestPanel).classList.remove('open');
+      document.querySelectorAll('.control-btn').forEach(b=>{
+        if(b.getAttribute('onclick')?.includes(oldestPanel)){
+          b.classList.remove('active');
+        }
+      });
+    }
+    
+    panel.classList.add('open');
+    btn.classList.add('active');
+    openPanels.push(panelId);
+    
+    // Reorganizar el apilamiento
+    updatePanelStacking();
+  }
+}
+
+function closePanel(panelId){
+  const panel=document.getElementById(panelId);
+  panel.classList.remove('open');
+  
+  // Remover del array de paneles abiertos
+  openPanels=openPanels.filter(id=>id!==panelId);
+  
+  // Desactivar botón correspondiente
+  document.querySelectorAll('.control-btn').forEach(btn=>{
+    if(btn.getAttribute('onclick')?.includes(panelId)){
+      btn.classList.remove('active');
+    }
+  });
+  
+  // Reorganizar el apilamiento
+  updatePanelStacking();
+}
+
+function updatePanelStacking(){
+  // Remover todas las clases de apilamiento
+  document.querySelectorAll('.slide-panel').forEach(p=>{
+    p.classList.remove('stacked-1','stacked-2','stacked-triple-1','stacked-triple-2','stacked-triple-3');
+  });
+  
+  // Aplicar clases de apilamiento vertical según el número de paneles
+  const numPanels=openPanels.length;
+  
+  if(numPanels===2){
+    // Dos paneles: dividir en mitades verticales
+    document.getElementById(openPanels[0]).classList.add('stacked-1'); // Panel superior
+    document.getElementById(openPanels[1]).classList.add('stacked-2'); // Panel inferior
+  }else if(numPanels===3){
+    // Tres paneles: dividir en tercios verticales
+    document.getElementById(openPanels[0]).classList.add('stacked-triple-1'); // Panel superior
+    document.getElementById(openPanels[1]).classList.add('stacked-triple-2'); // Panel medio
+    document.getElementById(openPanels[2]).classList.add('stacked-triple-3'); // Panel inferior
+  }
+  
+  // Actualizar indicador
+  updatePanelsIndicator();
+}
+
+function updatePanelsIndicator(){
+  const indicator=document.getElementById('panelsIndicator');
+  const count=document.getElementById('panelsCount');
+  const numPanels=openPanels.length;
+  
+  count.textContent=numPanels;
+  
+  // Actualizar texto descriptivo según el número de paneles
+  const text=document.querySelector('.panels-indicator-text');
+  if(numPanels===1){
+    text.textContent='Panel abierto:';
+  }else if(numPanels===2){
+    text.textContent='Paneles apilados:';
+  }else if(numPanels===3){
+    text.textContent='Vista completa:';
+  }
+  
+  // Actualizar visualización de barras
+  for(let i=1;i<=3;i++){
+    const bar=document.getElementById(`panelBar${i}`);
+    if(i<=numPanels){
+      bar.classList.add('active');
+    }else{
+      bar.classList.remove('active');
+    }
+  }
+  
+  if(numPanels>0){
+    indicator.classList.add('visible');
+  }else{
+    indicator.classList.remove('visible');
+  }
+}
+
+function closeAllPanels(){
+  // Cerrar todos los paneles abiertos
+  [...openPanels].forEach(panelId=>{
+    closePanel(panelId);
+  });
+}
+
+// Funciones para modales
+function openModal(modalId){
+  document.getElementById(modalId).classList.add('visible');
+}
+
+function closeModal(modalId){
+  document.getElementById(modalId).classList.remove('visible');
+}
+
+// Cerrar modal al hacer clic fuera
+document.addEventListener('click',(e)=>{
+  if(e.target.classList.contains('modal-overlay')){
+    e.target.classList.remove('visible');
+  }
+});
+
+// Cerrar paneles con tecla ESC
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){
+    // Cerrar modales primero
+    document.querySelectorAll('.modal-overlay.visible').forEach(modal=>{
+      modal.classList.remove('visible');
+    });
+    
+    // Si no hay modales, cerrar el último panel abierto
+    if(openPanels.length>0 && !document.querySelector('.modal-overlay.visible')){
+      const lastPanel=openPanels[openPanels.length-1];
+      closePanel(lastPanel);
+    }
+  }
+});
+
+function updateStep(step){
+  const list=document.getElementById('stepsList');
+  list.innerHTML='';
+  steps.forEach((s,i)=>{
+    const num=i+1;
+    let className='step';
+    if(num<step)className+=' completed';
+    if(num===step)className+=' active';
+    list.innerHTML+=`
+      <div class="${className}">
+        <div class="step-num">${num}</div>
+        <div class="step-info">
+          <div class="step-name">${s.name}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function addEvent(msg,type='success'){
+  const list=document.getElementById('eventsList');
+  const now=new Date();
+  const time=now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const event=document.createElement('div');
+  event.className=`event ${type}`;
+  event.innerHTML=`
+    <div class="event-time">${time}</div>
+    <div class="event-msg">${msg}</div>
+  `;
+  list.insertBefore(event,list.firstChild);
+  if(list.children.length>12)list.removeChild(list.lastChild);
+  
+  // Actualizar badge de eventos
+  const badge=document.getElementById('eventsBadge');
+  const count=list.children.length;
+  if(count>0){
+    badge.textContent=count;
+    badge.style.display='flex';
+  }
+}
+
+function updateMetrics(phase){
+  const grid=document.getElementById('metricsGrid');
+  let metrics=[];
+  
+  if(phase===1){
+    metrics=[
+      {label:'Presión',value:'2.8',unit:'BAR',level:70,status:'ok'},
+      {label:'Temp.',value:'65',unit:'°C',level:80,status:'warning'},
+      {label:'Flujo',value:'142',unit:'L/min',level:60,status:'ok'},
+      {label:'Eficiencia',value:'78',unit:'%',level:78,status:'warning'}
+    ];
+  }else if(phase===2){
+    metrics=[
+      {label:'Presión',value:'2.3',unit:'BAR',level:45,status:'alert'},
+      {label:'Temp.',value:'72',unit:'°C',level:90,status:'alert'},
+      {label:'Flujo',value:'118',unit:'L/min',level:50,status:'warning'},
+      {label:'Eficiencia',value:'63',unit:'%',level:63,status:'alert'}
+    ];
+  }else if(phase>=3){
+    metrics=[
+      {label:'Presión',value:'2.9',unit:'BAR',level:85,status:'ok'},
+      {label:'Temp.',value:'62',unit:'°C',level:70,status:'ok'},
+      {label:'Flujo',value:'168',unit:'L/min',level:90,status:'ok'},
+      {label:'Eficiencia',value:'92',unit:'%',level:92,status:'ok'}
+    ];
+  }
+  
+  grid.innerHTML='';
+  metrics.forEach(m=>{
+    grid.innerHTML+=`
+      <div class="metric ${m.status}">
+        <div class="metric-label">${m.label}</div>
+        <div class="metric-value">
+          ${m.value}<span class="metric-unit">${m.unit}</span>
+        </div>
+        <div class="metric-bar">
+          <div class="metric-fill" style="width:${m.level}%"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function nextPhase(){
+  if(currentPhase<8){
+    currentPhase++;
+    updatePhase(currentPhase);
+  }
+}
+
+function resetDemo(){
+  currentPhase=1;
+  updatePhase(1);
+  document.getElementById('eventsList').innerHTML='';
+  addEvent('Sistema reiniciado','success');
+}
+
+function updatePhase(phase){
+  document.getElementById('phaseBadge').textContent=`FASE ${phase}`;
+  updateStep(phase);
+  updateMetrics(phase);
+  
+  const progress=(phase/8)*100;
+  document.getElementById('progressFill').style.width=progress+'%';
+  
+  const status=document.getElementById('systemStatus');
+  const statusText=document.getElementById('statusText');
+  
+  if(phase===1){
+    addEvent('Iniciando monitoreo del sistema','success');
+    status.className='status-dot';
+    statusText.textContent='Sistema Operativo';
+  }else if(phase===2){
+    addEvent('⚠️ Anomalía detectada en válvula V2','warning');
+    status.className='status-dot warning';
+    statusText.textContent='Anomalía Detectada';
+    setTimeout(()=>{
+      document.getElementById('decisionOverlay').classList.add('visible');
+    },1500);
+  }else if(phase===3){
+    addEvent('Evaluando impacto en el sistema','success');
+    status.className='status-dot';
+    statusText.textContent='Analizando';
+  }else if(phase===4){
+    addEvent('🧬 Algoritmos bio-inspirados ejecutándose','success');
+    status.className='status-dot';
+    statusText.textContent='Optimizando';
+  }else if(phase===5){
+    addEvent('Solución óptima identificada','success');
+    status.className='status-dot';
+    statusText.textContent='Solución Encontrada';
+  }else if(phase===6){
+    addEvent('✅ Aplicando ruta alternativa R2','success');
+    status.className='status-dot';
+    statusText.textContent='Implementando';
+  }else if(phase===7){
+    addEvent('Verificando resultados de optimización','success');
+    status.className='status-dot';
+    statusText.textContent='Validando';
+  }else if(phase===8){
+    addEvent('🎉 Sistema optimizado exitosamente','success');
+    status.className='status-dot';
+    statusText.textContent='Optimizado';
+    document.getElementById('efficiencyBadge').textContent='92%';
+    document.getElementById('pressureBadge').textContent='2.9 BAR';
+  }
+  
+  updateSVG(phase);
+}
+
+function acceptDecision(){
+  document.getElementById('decisionOverlay').classList.remove('visible');
+  addEvent('Decisión aceptada - Activando ruta alternativa','success');
+  setTimeout(()=>nextPhase(),500);
+}
+
+function manualOverride(){
+  document.getElementById('decisionOverlay').classList.remove('visible');
+  addEvent('Control manual activado','warning');
+}
+
+function dismissDecision(){
+  document.getElementById('decisionOverlay').classList.remove('visible');
+  addEvent('Decisión descartada','warning');
+}
+
+function updateSVG(phase){
+  // Obtener elementos SVG
+  const tankFill=document.getElementById('tankFill');
+  const tankFillHeight=document.getElementById('tankFillHeight');
+  const tankLevelText=document.getElementById('tankLevelText');
+  const tankCracks=document.getElementById('tankCracks');
+  const tankPressureAlert=document.getElementById('tankPressureAlert');
+  const spillage=document.getElementById('spillage');
+  const pipeBreak=document.getElementById('pipeBreak');
+  
+  const pumpSpeed=document.getElementById('pumpSpeed');
+  const pumpStatusText=document.getElementById('pumpStatusText');
+  const pumpStatus=document.getElementById('pumpStatus');
+  const pumpOverheat=document.getElementById('pumpOverheat');
+  const electricSparks=document.getElementById('electricSparks');
+  const rotorNormal=document.getElementById('rotorNormal');
+  
+  const valveStatus=document.getElementById('valveStatus');
+  const valveStuck=document.getElementById('valveStuck');
+  const valveGate=document.getElementById('gate');
+  const valveOpen=document.getElementById('valveOpen');
+  const valveClose=document.getElementById('valveClose');
+  const leakGroup=document.getElementById('leakGroup');
+  const valveAlert=document.getElementById('valveAlert');
+  const valveAlertAnim=document.getElementById('valveAlertAnim');
+  
+  const sensorReading=document.getElementById('sensorReading');
+  
+  const antColony=document.getElementById('antColony');
+  
+  if(phase===1){
+    // FASE 1: Sistema funcionando normalmente
+    if(tankFill){
+      tankFill.beginElement();
+      tankFillHeight.beginElement();
+    }
+    
+    // Actualizar nivel del tanque progresivamente
+    let level=0;
+    const fillInterval=setInterval(()=>{
+      level+=2;
+      if(level>=78){
+        level=78;
+        clearInterval(fillInterval);
+      }
+      if(tankLevelText)tankLevelText.textContent=level+'%';
+      
+      if(level<30){
+        tankLevelText.setAttribute('fill','var(--danger)');
+      }else if(level<60){
+        tankLevelText.setAttribute('fill','var(--warning)');
+      }else{
+        tankLevelText.setAttribute('fill','var(--success)');
+      }
+    },50);
+    
+    // Ocultar elementos de catástrofe
+    if(tankCracks)tankCracks.setAttribute('opacity','0');
+    if(tankPressureAlert)tankPressureAlert.setAttribute('opacity','0');
+    if(spillage)spillage.setAttribute('opacity','0');
+    if(pipeBreak)pipeBreak.setAttribute('opacity','0');
+    if(pumpOverheat)pumpOverheat.setAttribute('opacity','0');
+    if(electricSparks)electricSparks.setAttribute('opacity','0');
+    if(valveStuck)valveStuck.setAttribute('opacity','0');
+    if(leakGroup)leakGroup.setAttribute('opacity','0');
+    if(valveAlert)valveAlert.setAttribute('opacity','0');
+    if(antColony)antColony.setAttribute('opacity','0');
+    
+    // Bomba normal
+    if(pumpSpeed)pumpSpeed.textContent='2800 RPM';
+    if(pumpSpeed)pumpSpeed.setAttribute('fill','var(--primary)');
+    if(pumpStatusText)pumpStatusText.textContent='ACTIVA';
+    if(pumpStatusText)pumpStatusText.setAttribute('fill','var(--success)');
+    if(pumpStatus)pumpStatus.setAttribute('fill','var(--success)');
+    
+    // Válvula abierta
+    if(valveStatus)valveStatus.textContent='100% ABIERTA';
+    if(valveStatus)valveStatus.setAttribute('fill','var(--emerald)');
+    
+    // Sensor normal
+    if(sensorReading)sensorReading.textContent='142';
+    if(sensorReading)sensorReading.setAttribute('fill','var(--cyan)');
+    
+  }else if(phase===2){
+    // FASE 2: ¡CATÁSTROFE! - Fallo múltiple en cascada
+    
+    addEvent('🚨 ¡ALERTA CRÍTICA! Fallo sistémico detectado','danger');
+    
+    // TANQUE: Presión crítica y grietas
+    setTimeout(()=>{
+      if(tankCracks)tankCracks.setAttribute('opacity','1');
+      if(tankPressureAlert)tankPressureAlert.setAttribute('opacity','1');
+      addEvent('⚠️ Grietas detectadas en tanque principal','danger');
+    },500);
+    
+    setTimeout(()=>{
+      if(spillage)spillage.setAttribute('opacity','1');
+      addEvent('💧 Derrame masivo iniciado','danger');
+    },1500);
+    
+    // Tanque pierde nivel rápidamente
+    if(tankLevelText){
+      let level=78;
+      const drainInterval=setInterval(()=>{
+        level-=3;
+        if(level<=15){
+          level=15;
+          clearInterval(drainInterval);
+        }
+        tankLevelText.textContent=level+'%';
+        tankLevelText.setAttribute('fill','var(--danger)');
+      },100);
+    }
+    
+    // BOMBA: Sobrecalentamiento crítico
+    setTimeout(()=>{
+      if(pumpOverheat)pumpOverheat.setAttribute('opacity','1');
+      if(electricSparks)electricSparks.setAttribute('opacity','1');
+      addEvent('🔥 Bomba sobrecalentada - Fallo eléctrico','danger');
+    },800);
+    
+    if(pumpSpeed){
+      let rpm=2800;
+      const rpmInterval=setInterval(()=>{
+        rpm+=100;
+        if(rpm>=4500){
+          rpm=4500;
+          clearInterval(rpmInterval);
+          // Bomba falla
+          setTimeout(()=>{
+            if(pumpStatusText)pumpStatusText.textContent='FALLO';
+            if(pumpStatusText)pumpStatusText.setAttribute('fill','var(--danger)');
+            if(pumpStatus)pumpStatus.setAttribute('fill','var(--danger)');
+            if(pumpSpeed)pumpSpeed.textContent='0 RPM';
+            if(rotorNormal)rotorNormal.endElement();
+            addEvent('⚡ Bomba detenida por sobrecarga','danger');
+          },2000);
+        }
+        pumpSpeed.textContent=rpm+' RPM';
+        pumpSpeed.setAttribute('fill','var(--danger)');
+      },80);
+    }
+    
+    // TUBERÍA: Ruptura
+    setTimeout(()=>{
+      if(pipeBreak)pipeBreak.setAttribute('opacity','1');
+      addEvent('💥 Ruptura en tubería principal','danger');
+    },1200);
+    
+    // VÁLVULA: Atascada
+    setTimeout(()=>{
+      if(valveStuck)valveStuck.setAttribute('opacity','1');
+      if(leakGroup)leakGroup.setAttribute('opacity','1');
+      if(valveAlertAnim)valveAlertAnim.beginElement();
+      if(valveStatus)valveStatus.textContent='ATASCADA';
+      if(valveStatus)valveStatus.setAttribute('fill','var(--danger)');
+      addEvent('🔒 Válvula atascada en posición','danger');
+    },1000);
+    
+    // SENSOR: Lecturas caóticas
+    if(sensorReading){
+      let flow=142;
+      const flowInterval=setInterval(()=>{
+        flow-=Math.floor(Math.random()*15)+5;
+        if(flow<=10){
+          flow=10;
+          clearInterval(flowInterval);
+        }
+        sensorReading.textContent=flow;
+        sensorReading.setAttribute('fill','var(--danger)');
+      },150);
+    }
+    
+  }else if(phase===3){
+    // FASE 3: Evaluación del daño
+    addEvent('📊 Evaluando extensión del daño...','warning');
+    addEvent('🔍 Escaneando componentes críticos','warning');
+    
+  }else if(phase===4){
+    // FASE 4: ¡Algoritmo de Hormigas al rescate!
+    addEvent('🐜 Activando Algoritmo de Colonias de Hormigas (ACO)','success');
+    addEvent('🧬 Agentes bio-inspirados desplegados','success');
+    
+    if(antColony){
+      setTimeout(()=>{
+        antColony.setAttribute('opacity','1');
+        addEvent('✨ Hormigas explorando rutas de solución','success');
+      },500);
+    }
+    
+  }else if(phase===5){
+    // FASE 5: Hormigas generando soluciones
+    addEvent('🔬 ACO analizando 847 posibles configuraciones','success');
+    addEvent('📈 Optimizando feromonas digitales...','success');
+    addEvent('🎯 Ruta óptima identificada','success');
+    
+  }else if(phase>=6){
+    // FASE 6+: Solución implementada - Sistema recuperándose
+    addEvent('✅ Implementando solución óptima','success');
+    
+    // Ocultar hormigas (trabajo completado)
+    setTimeout(()=>{
+      if(antColony)antColony.setAttribute('opacity','0');
+    },2000);
+    
+    // Cerrar válvula atascada
+    if(valveClose)valveClose.beginElement();
+    setTimeout(()=>{
+      if(leakGroup)leakGroup.setAttribute('opacity','0');
+      if(valveAlertAnim)valveAlertAnim.endElement();
+      if(valveAlert)valveAlert.setAttribute('opacity','0');
+      if(valveStuck)valveStuck.setAttribute('opacity','0');
+      if(valveStatus)valveStatus.textContent='CERRADA (BYPASS)';
+      if(valveStatus)valveStatus.setAttribute('fill','var(--warning)');
+      addEvent('🔄 Válvula aislada - Ruta alternativa activa','success');
+    },500);
+    
+    // Detener derrames
+    setTimeout(()=>{
+      if(spillage)spillage.setAttribute('opacity','0');
+      if(pipeBreak)pipeBreak.setAttribute('opacity','0');
+      if(tankPressureAlert)tankPressureAlert.setAttribute('opacity','0');
+      addEvent('🛡️ Derrames contenidos','success');
+    },1000);
+    
+    // Tanque se estabiliza
+    if(tankLevelText){
+      let level=15;
+      const refillInterval=setInterval(()=>{
+        level+=2;
+        if(level>=65){
+          level=65;
+          clearInterval(refillInterval);
+        }
+        tankLevelText.textContent=level+'%';
+        if(level>=40){
+          tankLevelText.setAttribute('fill','var(--warning)');
+        }
+        if(level>=60){
+          tankLevelText.setAttribute('fill','var(--success)');
+        }
+      },100);
+    }
+    
+    // Bomba de respaldo activada
+    setTimeout(()=>{
+      if(pumpOverheat)pumpOverheat.setAttribute('opacity','0');
+      if(electricSparks)electricSparks.setAttribute('opacity','0');
+      if(pumpSpeed)pumpSpeed.textContent='1800 RPM';
+      if(pumpSpeed)pumpSpeed.setAttribute('fill','var(--warning)');
+      if(pumpStatusText)pumpStatusText.textContent='RESPALDO';
+      if(pumpStatusText)pumpStatusText.setAttribute('fill','var(--warning)');
+      if(pumpStatus)pumpStatus.setAttribute('fill','var(--warning)');
+      if(rotorNormal)rotorNormal.beginElement();
+      addEvent('🔄 Sistema de respaldo activado','success');
+    },1500);
+    
+    // Sensor recupera flujo estable
+    if(sensorReading){
+      let flow=10;
+      const flowInterval=setInterval(()=>{
+        flow+=5;
+        if(flow>=105){
+          flow=105;
+          clearInterval(flowInterval);
+        }
+        sensorReading.textContent=flow;
+        if(flow>=80){
+          sensorReading.setAttribute('fill','var(--warning)');
+        }
+        if(flow>=100){
+          sensorReading.setAttribute('fill','var(--success)');
+        }
+      },100);
+    }
+    
+    setTimeout(()=>{
+      addEvent('🎉 Sistema estabilizado al 75% de capacidad','success');
+      addEvent('✨ Optimización ACO completada con éxito','success');
+    },3000);
+  }
+}
+
+document.getElementById('uploadZone').addEventListener('click',()=>{
+  document.getElementById('fileInput').click();
+});
+
+document.getElementById('uploadZone').addEventListener('dragover',(e)=>{
+  e.preventDefault();
+  e.currentTarget.classList.add('dragover');
+});
+
+document.getElementById('uploadZone').addEventListener('dragleave',(e)=>{
+  e.currentTarget.classList.remove('dragover');
+});
+
+document.getElementById('uploadZone').addEventListener('drop',(e)=>{
+  e.preventDefault();
+  e.currentTarget.classList.remove('dragover');
+  handleFiles(e.dataTransfer.files);
+});
+
+document.getElementById('fileInput').addEventListener('change',(e)=>{
+  handleFiles(e.target.files);
+});
+
+function handleFiles(files){
+  const container=document.getElementById('uploadedFiles');
+  const processing=document.getElementById('processing');
+  
+  processing.classList.add('active');
+  setTimeout(()=>{
+    processing.classList.remove('active');
+    Array.from(files).forEach(file=>{
+      const size=(file.size/1024).toFixed(1);
+      const div=document.createElement('div');
+      div.className='uploaded-file';
+      div.innerHTML=`
+        <div class="file-info">
+          <div class="file-name">${file.name}</div>
+          <div class="file-meta">${size} KB • ${new Date().toLocaleTimeString()}</div>
+        </div>
+        <button class="file-remove" onclick="this.parentElement.remove()">×</button>
+      `;
+      container.appendChild(div);
+    });
+    addEvent(`${files.length} archivo(s) procesado(s) con éxito`,'success');
+  },2000);
+}
+
+const svgHTML=`<svg viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Gradientes para fluidos -->
+<linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" style="stop-color:#22d3ee;stop-opacity:0.8"/>
+<stop offset="100%" style="stop-color:#0891b2;stop-opacity:1"/>
+</linearGradient>
+
+<linearGradient id="dangerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" style="stop-color:#ef4444;stop-opacity:0.8"/>
+<stop offset="100%" style="stop-color:#dc2626;stop-opacity:1"/>
+</linearGradient>
+
+<linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" style="stop-color:#22d3ee;stop-opacity:0"/>
+<stop offset="50%" style="stop-color:#22d3ee;stop-opacity:1"/>
+<stop offset="100%" style="stop-color:#22d3ee;stop-opacity:0"/>
+<animate attributeName="x1" values="-100%;100%" dur="2s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="0%;200%" dur="2s" repeatCount="indefinite"/>
+</linearGradient>
+
+<linearGradient id="dangerFlow" x1="0%" y1="0%" x2="100%" y2="0%">
+<stop offset="0%" style="stop-color:#ef4444;stop-opacity:0"/>
+<stop offset="50%" style="stop-color:#ef4444;stop-opacity:1"/>
+<stop offset="100%" style="stop-color:#ef4444;stop-opacity:0"/>
+<animate attributeName="x1" values="-100%;100%" dur="1s" repeatCount="indefinite"/>
+<animate attributeName="x2" values="0%;200%" dur="1s" repeatCount="indefinite"/>
+</linearGradient>
+
+<!-- Filtros para efectos -->
+<filter id="glow">
+<feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+<feMerge>
+<feMergeNode in="coloredBlur"/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+
+<filter id="dropshadow">
+<feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+<feOffset dx="2" dy="4" result="offsetblur"/>
+<feComponentTransfer>
+<feFuncA type="linear" slope="0.3"/>
+</feComponentTransfer>
+<feMerge>
+<feMergeNode/>
+<feMergeNode in="SourceGraphic"/>
+</feMerge>
+</filter>
+
+<!-- Pattern para chispas -->
+<pattern id="sparkPattern" x="0" y="0" width="10" height="10" patternUnits="userSpaceOnUse">
+<circle cx="5" cy="5" r="1" fill="#fbbf24">
+<animate attributeName="opacity" values="0;1;0" dur="0.5s" repeatCount="indefinite"/>
+</circle>
+</pattern>
+</defs>
+
+<!-- Background elements -->
+<text x="500" y="40" text-anchor="middle" fill="var(--muted)" font-size="16" font-weight="700" font-family="Syne">SISTEMA DE CONTROL INDUSTRIAL</text>
+<line x1="100" y1="60" x2="900" y2="60" stroke="var(--border)" stroke-width="1"/>
+
+<!-- ====== TANQUE (Elemento 1) ====== -->
+<g id="tank">
+<!-- Contenedor del tanque -->
+<rect x="80" y="150" width="180" height="240" rx="10" 
+      fill="none" stroke="#4a5568" stroke-width="3" filter="url(#dropshadow)"/>
+<rect x="85" y="155" width="170" height="230" rx="8" 
+      fill="rgba(10,13,20,0.6)" stroke="var(--border)" stroke-width="1"/>
+
+<!-- Nivel de líquido animado -->
+<rect id="tankLevel" x="90" y="285" width="160" height="95" rx="5"
+      fill="url(#waterGrad)" opacity="0.9">
+<animate id="tankFill" attributeName="y" 
+         from="380" to="195" dur="3s" begin="0s" fill="freeze"/>
+<animate id="tankFillHeight" attributeName="height" 
+         from="5" to="185" dur="3s" begin="0s" fill="freeze"/>
+</rect>
+
+<!-- Grietas en el tanque (ocultas inicialmente) -->
+<g id="tankCracks" opacity="0">
+<path d="M85,300 L95,310 L90,320" stroke="#ef4444" stroke-width="2" fill="none"/>
+<path d="M85,320 L92,335 L88,345" stroke="#ef4444" stroke-width="2" fill="none"/>
+<path d="M240,310 L248,325 L245,340" stroke="#ef4444" stroke-width="2" fill="none"/>
+</g>
+
+<!-- Ondas en la superficie -->
+<path id="tankWave1" d="M90,285 Q115,275 140,285 T190,285 T240,285" 
+      fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.6">
+<animate attributeName="d" 
+         values="M90,285 Q115,275 140,285 T190,285 T240,285;
+                 M90,285 Q115,295 140,285 T190,285 T240,285;
+                 M90,285 Q115,275 140,285 T190,285 T240,285"
+         dur="2s" repeatCount="indefinite"/>
+</path>
+
+<!-- Indicadores del tanque -->
+<text x="170" y="130" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="700" font-family="Syne">TANQUE</text>
+<text x="170" y="148" text-anchor="middle" fill="var(--muted)" font-size="12" font-family="Space Mono">Principal</text>
+
+<!-- Medidor de nivel -->
+<text id="tankLevelText" x="170" y="250" text-anchor="middle" 
+      fill="var(--success)" font-size="32" font-weight="700" font-family="Space Mono">0%</text>
+<text x="170" y="270" text-anchor="middle" fill="var(--muted)" font-size="11">Nivel</text>
+
+<!-- Alerta de presión excesiva -->
+<text id="tankPressureAlert" x="170" y="365" text-anchor="middle" 
+      fill="var(--danger)" font-size="14" font-weight="700" opacity="0">⚠ PRESIÓN CRÍTICA</text>
+
+<!-- Escala lateral -->
+<line x1="270" y1="200" x2="280" y2="200" stroke="var(--border)" stroke-width="2"/>
+<line x1="270" y1="250" x2="280" y2="250" stroke="var(--border)" stroke-width="2"/>
+<line x1="270" y1="300" x2="280" y2="300" stroke="var(--border)" stroke-width="2"/>
+<line x1="270" y1="350" x2="280" y2="350" stroke="var(--border)" stroke-width="2"/>
+</g>
+
+<!-- Derrame masivo del tanque -->
+<g id="spillage" opacity="0">
+<ellipse cx="170" cy="400" rx="80" ry="15" fill="url(#waterGrad)" opacity="0.7">
+<animate attributeName="rx" values="80;120;80" dur="2s" repeatCount="indefinite"/>
+</ellipse>
+<path d="M100,390 Q110,395 120,390 T140,390 T160,390 T180,390 T200,390 T220,390 T240,390" 
+      fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.5">
+<animate attributeName="d" 
+         values="M100,390 Q110,395 120,390 T140,390 T160,390 T180,390 T200,390 T220,390 T240,390;
+                 M100,390 Q110,385 120,390 T140,390 T160,390 T180,390 T200,390 T220,390 T240,390"
+         dur="1s" repeatCount="indefinite"/>
+</path>
+</g>
+
+<!-- ====== TUBERÍA CONECTORA ====== -->
+<path class="pipe" d="M260,270 L360,270" stroke="#3a4255" stroke-width="12" fill="none"/>
+
+<!-- Flujo animado en tubería -->
+<path id="pipeFlow1" d="M260,270 L360,270" stroke="url(#flowGrad)" 
+      stroke-width="8" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/>
+</path>
+
+<!-- Ruptura de tubería (oculta) -->
+<g id="pipeBreak" opacity="0">
+<rect x="305" y="265" width="10" height="10" fill="#ef4444"/>
+<circle cx="310" cy="280" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="280;320" dur="0.8s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="1;0" dur="0.8s" repeatCount="indefinite"/>
+</circle>
+<circle cx="315" cy="280" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="280;320" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="1;0" dur="0.8s" begin="0.2s" repeatCount="indefinite"/>
+</circle>
+</g>
+
+<!-- ====== BOMBA (Elemento 2) ====== -->
+<g id="pump">
+<!-- Cuerpo de la bomba -->
+<circle cx="410" cy="270" r="50" fill="rgba(59,130,246,0.15)" 
+        stroke="var(--primary)" stroke-width="4" filter="url(#dropshadow)"/>
+<circle cx="410" cy="270" r="42" fill="rgba(10,13,20,0.8)" 
+        stroke="var(--primary)" stroke-width="2"/>
+
+<!-- Rotor animado -->
+<g id="rotor">
+<path d="M410,240 L410,300" stroke="var(--cyan)" stroke-width="4" stroke-linecap="round"/>
+<path d="M380,270 L440,270" stroke="var(--cyan)" stroke-width="4" stroke-linecap="round"/>
+<animateTransform id="rotorNormal" attributeName="transform" type="rotate" 
+                  from="0 410 270" to="360 410 270" dur="2s" repeatCount="indefinite"/>
+</g>
+
+<!-- Motor sobrecalentado -->
+<g id="pumpOverheat" opacity="0">
+<circle cx="410" cy="270" r="48" fill="none" stroke="var(--danger)" stroke-width="3">
+<animate attributeName="opacity" values="0.8;0.3;0.8" dur="0.5s" repeatCount="indefinite"/>
+</circle>
+<text x="410" y="335" text-anchor="middle" fill="var(--danger)" font-size="12" font-weight="700">SOBRECALENTADO</text>
+</g>
+
+<!-- Chispas eléctricas -->
+<g id="electricSparks" opacity="0">
+<circle cx="430" cy="250" r="2" fill="#fbbf24">
+<animate attributeName="opacity" values="0;1;0" dur="0.3s" repeatCount="indefinite"/>
+</circle>
+<circle cx="390" cy="255" r="2" fill="#fbbf24">
+<animate attributeName="opacity" values="0;1;0" dur="0.3s" begin="0.15s" repeatCount="indefinite"/>
+</circle>
+<circle cx="425" cy="290" r="2" fill="#fbbf24">
+<animate attributeName="opacity" values="0;1;0" dur="0.3s" begin="0.3s" repeatCount="indefinite"/>
+</circle>
+</g>
+
+<!-- Labels -->
+<text x="410" y="210" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="700" font-family="Syne">BOMBA</text>
+<text id="pumpSpeed" x="410" y="230" text-anchor="middle" 
+      fill="var(--primary)" font-size="14" font-weight="700" font-family="Space Mono">2800 RPM</text>
+
+<!-- Estado -->
+<circle id="pumpStatus" cx="410" cy="330" r="6" fill="var(--success)">
+<animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite"/>
+</circle>
+<text id="pumpStatusText" x="410" y="350" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="600">ACTIVA</text>
+</g>
+
+<!-- ====== TUBERÍA CONECTORA 2 ====== -->
+<path class="pipe" d="M460,270 L560,270" stroke="#3a4255" stroke-width="12" fill="none"/>
+
+<!-- Flujo animado -->
+<path id="pipeFlow2" d="M460,270 L560,270" stroke="url(#flowGrad)" 
+      stroke-width="8" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/>
+</path>
+
+<!-- ====== VÁLVULA (Elemento 3) ====== -->
+<g id="valve">
+<!-- Cuerpo de válvula -->
+<rect x="560" y="235" width="80" height="70" rx="8" 
+      fill="rgba(16,185,129,0.15)" stroke="var(--emerald)" stroke-width="3" filter="url(#dropshadow)"/>
+<rect x="565" y="240" width="70" height="60" rx="6" 
+      fill="rgba(10,13,20,0.8)" stroke="var(--emerald)" stroke-width="2"/>
+
+<!-- Compuerta animada -->
+<g id="valveGate">
+<rect id="gate" x="575" y="250" width="50" height="40" rx="3"
+      fill="var(--emerald)" opacity="0.7">
+<animate id="valveOpen" attributeName="height" 
+         from="40" to="0" dur="1.5s" begin="indefinite" fill="freeze"/>
+<animate id="valveClose" attributeName="height" 
+         from="0" to="40" dur="1.5s" begin="indefinite" fill="freeze"/>
+</rect>
+</g>
+
+<!-- Indicador de apertura -->
+<text x="600" y="205" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="700" font-family="Syne">VÁLVULA</text>
+<text id="valveStatus" x="600" y="225" text-anchor="middle" 
+      fill="var(--emerald)" font-size="14" font-weight="700" font-family="Space Mono">100% ABIERTA</text>
+
+<!-- Válvula atascada -->
+<text id="valveStuck" x="600" y="320" text-anchor="middle" 
+      fill="var(--danger)" font-size="12" font-weight="700" opacity="0">ATASCADA ⚠</text>
+
+<!-- Fugas (inicialmente ocultas) -->
+<g id="leakGroup" opacity="0">
+<circle class="drop" cx="580" cy="305" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="305;340;305" dur="1.2s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/>
+</circle>
+<circle class="drop" cx="590" cy="305" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="305;340;305" dur="1.2s" begin="0.3s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="0.3s" repeatCount="indefinite"/>
+</circle>
+<circle class="drop" cx="610" cy="305" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="305;340;305" dur="1.2s" begin="0.6s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="0.6s" repeatCount="indefinite"/>
+</circle>
+<circle class="drop" cx="620" cy="305" r="3" fill="#22d3ee">
+<animate attributeName="cy" values="305;340;305" dur="1.2s" begin="0.9s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;0" dur="1.2s" begin="0.9s" repeatCount="indefinite"/>
+</circle>
+</g>
+
+<!-- Alerta visual cuando hay problema -->
+<rect id="valveAlert" x="560" y="235" width="80" height="70" rx="8" 
+      fill="none" stroke="var(--danger)" stroke-width="4" opacity="0">
+<animate id="valveAlertAnim" attributeName="opacity" 
+         values="0;0.8;0" dur="1s" repeatCount="indefinite" begin="indefinite"/>
+</rect>
+</g>
+
+<!-- ====== TUBERÍA CONECTORA 3 ====== -->
+<path class="pipe" d="M640,270 L740,270" stroke="#3a4255" stroke-width="12" fill="none"/>
+
+<!-- Flujo animado -->
+<path id="pipeFlow3" d="M640,270 L740,270" stroke="url(#flowGrad)" 
+      stroke-width="8" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/>
+</path>
+
+<!-- ====== SALIDA/SENSOR (Elemento 4) ====== -->
+<g id="output">
+<!-- Carcasa del sensor -->
+<rect x="740" y="230" width="140" height="80" rx="12" 
+      fill="rgba(168,85,247,0.15)" stroke="var(--purple)" stroke-width="3" filter="url(#dropshadow)"/>
+<rect x="745" y="235" width="130" height="70" rx="10" 
+      fill="rgba(10,13,20,0.8)" stroke="var(--purple)" stroke-width="2"/>
+
+<!-- Pantalla del sensor -->
+<rect x="760" y="250" width="100" height="40" rx="4" 
+      fill="rgba(0,0,0,0.6)" stroke="var(--cyan)" stroke-width="1"/>
+
+<!-- Lectura del sensor -->
+<text id="sensorReading" x="810" y="275" text-anchor="middle" 
+      fill="var(--cyan)" font-size="20" font-weight="700" font-family="Space Mono">168</text>
+<text x="810" y="287" text-anchor="middle" fill="var(--muted)" font-size="10">L/min</text>
+
+<!-- Labels -->
+<text x="810" y="220" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="700" font-family="Syne">SENSOR</text>
+
+<!-- Indicador de lectura -->
+<circle cx="810" cy="320" r="5" fill="var(--purple)">
+<animate attributeName="r" values="5;7;5" dur="2s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="1;0.5;1" dur="2s" repeatCount="indefinite"/>
+</circle>
+<text x="810" y="340" text-anchor="middle" fill="var(--purple)" font-size="11" font-weight="600">LEYENDO...</text>
+</g>
+
+<!-- ====== ALGORITMO DE HORMIGAS (ACO) ====== -->
+<g id="antColony" opacity="0">
+<!-- Rastros de feromonas -->
+<path id="pheromone1" d="M170,390 Q300,350 410,270" 
+      stroke="var(--emerald)" stroke-width="2" opacity="0.3" fill="none" stroke-dasharray="5,5">
+<animate attributeName="stroke-dashoffset" from="0" to="-100" dur="3s" repeatCount="indefinite"/>
+</path>
+<path id="pheromone2" d="M410,270 Q500,250 600,270" 
+      stroke="var(--emerald)" stroke-width="2" opacity="0.3" fill="none" stroke-dasharray="5,5">
+<animate attributeName="stroke-dashoffset" from="0" to="-100" dur="3s" repeatCount="indefinite"/>
+</path>
+
+<!-- Hormigas (agentes) -->
+<g id="ant1">
+<circle cx="170" cy="390" r="4" fill="var(--emerald)">
+<animateMotion dur="6s" repeatCount="indefinite">
+<mpath href="#pheromone1"/>
+</animateMotion>
+</circle>
+</g>
+
+<g id="ant2">
+<circle cx="170" cy="390" r="4" fill="var(--emerald)">
+<animateMotion dur="6s" begin="1s" repeatCount="indefinite">
+<mpath href="#pheromone1"/>
+</animateMotion>
+</circle>
+</g>
+
+<g id="ant3">
+<circle cx="410" cy="270" r="4" fill="var(--emerald)">
+<animateMotion dur="4s" repeatCount="indefinite">
+<mpath href="#pheromone2"/>
+</animateMotion>
+</circle>
+</g>
+
+<g id="ant4">
+<circle cx="410" cy="270" r="4" fill="var(--emerald)">
+<animateMotion dur="4s" begin="0.8s" repeatCount="indefinite">
+<mpath href="#pheromone2"/>
+</animateMotion>
+</circle>
+</g>
+
+<!-- Nodo central de análisis -->
+<circle cx="410" cy="380" r="30" fill="rgba(16,185,129,0.2)" stroke="var(--emerald)" stroke-width="2">
+<animate attributeName="r" values="30;35;30" dur="2s" repeatCount="indefinite"/>
+</circle>
+<text x="410" y="385" text-anchor="middle" fill="var(--emerald)" font-size="12" font-weight="700">ACO</text>
+<text x="410" y="420" text-anchor="middle" fill="var(--emerald)" font-size="10">Analizando...</text>
+</g>
+
+<!-- ====== LEYENDA Y CONTROLES ====== -->
+<g transform="translate(80,420)">
+<text fill="var(--muted)" font-size="12" font-weight="700" y="0">ESTADOS DEL SISTEMA:</text>
+
+<circle cx="10" cy="20" r="5" fill="var(--success)"/>
+<text fill="var(--text)" font-size="11" x="25" y="24">Normal</text>
+
+<circle cx="110" cy="20" r="5" fill="var(--warning)"/>
+<text fill="var(--text)" font-size="11" x="125" y="24">Advertencia</text>
+
+<circle cx="240" cy="20" r="5" fill="var(--danger)"/>
+<text fill="var(--text)" font-size="11" x="255" y="24">Crítico</text>
+
+<rect x="370" y="15" width="30" height="10" rx="2" fill="url(#waterGrad)"/>
+<text fill="var(--text)" font-size="11" x="410" y="24">Fluido</text>
+
+<circle cx="520" cy="20" r="4" fill="var(--emerald)"/>
+<text fill="var(--text)" font-size="11" x="535" y="24">Algoritmo ACO</text>
+</g>
+
+<!-- Indicadores de flujo direccional -->
+<g id="flowIndicators">
+<!-- Flecha 1 -->
+<path d="M310,265 L340,265 L335,260 M340,265 L335,270" 
+      stroke="var(--cyan)" stroke-width="2" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite"/>
+</path>
+
+<!-- Flecha 2 -->
+<path d="M510,265 L540,265 L535,260 M540,265 L535,270" 
+      stroke="var(--cyan)" stroke-width="2" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.5s" begin="0.5s" repeatCount="indefinite"/>
+</path>
+
+<!-- Flecha 3 -->
+<path d="M690,265 L720,265 L715,260 M720,265 L715,270" 
+      stroke="var(--cyan)" stroke-width="2" fill="none" opacity="0">
+<animate attributeName="opacity" values="0;1;0" dur="1.5s" begin="1s" repeatCount="indefinite"/>
+</path>
+</g>
+</svg>`;
+document.getElementById('svgContainer').innerHTML=svgHTML;
+
+updateStep(1);
+updateMetrics(1);
+addEvent('Sistema BioFlow inicializado','success');
+</script>
+</body>
+</html>

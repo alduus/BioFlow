@@ -1,0 +1,2025 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BioFlow - Optimización Adaptativa para la Industria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --noir:#050508;
+      --slate:#0a0d14;
+      --ghost:#f5f7ff;
+      --mist:#b4bdd6;
+      --cyan:#22d3ee;
+      --emerald:#10b981;
+      --amber:#fbbf24;
+      --rose:#fb7185;
+      --border:rgba(255,255,255,.08);
+    }
+    
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+    
+    body{
+      font-family:'Syne',sans-serif;
+      background:var(--noir);
+      color:var(--ghost);
+      overflow-x:hidden;
+      line-height:1.6;
+    }
+    
+    /* ============================================
+       SPLASH SCREEN - ANIMACIÓN DE CARGA
+       ============================================ */
+    .splash-screen{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100vh;
+      background:linear-gradient(135deg, #050508 0%, #0a0d14 100%);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      z-index:10000;
+      animation:fadeOut 1s ease 3.5s forwards;
+    }
+    
+    @keyframes fadeOut{
+      to{
+        opacity:0;
+        pointer-events:none;
+      }
+    }
+    
+    /* Isotipo inicial - aparece primero */
+    .splash-isotipo{
+      width:140px;
+      height:140px;
+      opacity:0;
+      transform:scale(0.5) rotate(-180deg);
+      animation:
+        isotipoAppear 1s ease 0.3s forwards,
+        isotipoFloat 2s ease-in-out 1.3s infinite;
+      filter:drop-shadow(0 0 40px rgba(34,211,238,0.6));
+      object-fit:contain;
+    }
+    
+    @keyframes isotipoAppear{
+      to{
+        opacity:1;
+        transform:scale(1) rotate(0deg);
+      }
+    }
+    
+    @keyframes isotipoFloat{
+      0%,100%{transform:translateY(0) scale(1)}
+      50%{transform:translateY(-15px) scale(1.05)}
+    }
+    
+    /* Logotipo completo - aparece después */
+    .splash-logotipo{
+      margin-top:30px;
+      width:380px;
+      max-width:90vw;
+      height:auto;
+      opacity:0;
+      transform:translateY(30px);
+      animation:logotipoAppear 0.8s ease 1.8s forwards;
+      filter:drop-shadow(0 0 30px rgba(16,185,129,0.4));
+      object-fit:contain;
+    }
+    
+    @keyframes logotipoAppear{
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    
+    /* Loading text */
+    .splash-text{
+      margin-top:25px;
+      font-family:'Space Mono',monospace;
+      font-size:14px;
+      letter-spacing:3px;
+      opacity:0;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:textPulse 1.5s ease 2.5s infinite;
+    }
+    
+    @keyframes textPulse{
+      0%,100%{opacity:0.4}
+      50%{opacity:1}
+    }
+    
+    /* Partículas de fondo en splash */
+    .splash-particle{
+      position:absolute;
+      width:4px;
+      height:4px;
+      background:var(--cyan);
+      border-radius:50%;
+      opacity:0;
+      animation:particleFloat 3s ease-in-out infinite;
+    }
+    
+    .splash-particle:nth-child(1){
+      top:20%;
+      left:15%;
+      animation-delay:0.5s;
+    }
+    
+    .splash-particle:nth-child(2){
+      top:60%;
+      right:20%;
+      animation-delay:1s;
+      background:var(--emerald);
+    }
+    
+    .splash-particle:nth-child(3){
+      bottom:25%;
+      left:25%;
+      animation-delay:1.5s;
+    }
+    
+    .splash-particle:nth-child(4){
+      top:35%;
+      right:15%;
+      animation-delay:2s;
+      background:var(--amber);
+    }
+    
+    @keyframes particleFloat{
+      0%,100%{
+        opacity:0;
+        transform:translateY(0);
+      }
+      50%{
+        opacity:0.6;
+        transform:translateY(-20px);
+      }
+    }
+    
+    /* ============================================
+       PÁGINA PRINCIPAL
+       ============================================ */
+    .main-content{
+      opacity:0;
+      animation:contentAppear 1s ease 4s forwards;
+    }
+    
+    @keyframes contentAppear{
+      to{opacity:1}
+    }
+    
+    /* Grid background effect */
+    body::before{
+      content:'';
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      background-image:
+        linear-gradient(rgba(34,211,238,.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,211,238,.02) 1px, transparent 1px);
+      background-size:50px 50px;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    /* Radial glows mejorados */
+    .glow{
+      position:fixed;
+      width:700px;
+      height:700px;
+      border-radius:50%;
+      filter:blur(140px);
+      opacity:.2;
+      pointer-events:none;
+      animation:float 25s ease-in-out infinite;
+      z-index:0;
+      will-change:transform;
+    }
+    
+    .glow-1{
+      background:var(--cyan);
+      top:-250px;
+      right:-250px;
+    }
+    
+    .glow-2{
+      background:var(--emerald);
+      bottom:-300px;
+      left:-200px;
+      animation-delay:5s;
+    }
+    
+    .glow-3{
+      background:var(--amber);
+      top:50%;
+      left:50%;
+      animation-delay:10s;
+    }
+    
+    @keyframes float{
+      0%,100%{transform:translate(0,0) scale(1)}
+      33%{transform:translate(50px,-50px) scale(1.1)}
+      66%{transform:translate(-30px,40px) scale(0.9)}
+    }
+
+    /* ============================================
+       SISTEMA DE PARTÍCULAS OPTIMIZADO
+       ============================================ */
+    .particle-canvas{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:1;
+      opacity:0.6;
+    }
+
+    .floating-particle{
+      position:absolute;
+      width:3px;
+      height:3px;
+      background:var(--cyan);
+      border-radius:50%;
+      pointer-events:none;
+      will-change:transform;
+      animation:floatParticle 20s linear infinite;
+    }
+
+    @keyframes floatParticle{
+      0%{
+        transform:translate(0,0) scale(0);
+        opacity:0;
+      }
+      10%{
+        opacity:1;
+      }
+      90%{
+        opacity:1;
+      }
+      100%{
+        transform:translate(var(--tx), var(--ty)) scale(1.5);
+        opacity:0;
+      }
+    }
+
+    /* ============================================
+       ANIMACIÓN DE HORMIGAS (ANT COLONY)
+       ============================================ */
+    .ant-container{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
+      z-index:2;
+      opacity:0.3;
+    }
+
+    .ant-path{
+      position:absolute;
+      stroke:var(--cyan);
+      fill:none;
+      stroke-width:1;
+      stroke-dasharray:5,5;
+      opacity:0.15;
+      animation:dashMove 30s linear infinite;
+    }
+
+    @keyframes dashMove{
+      to{
+        stroke-dashoffset:-1000;
+      }
+    }
+
+    .ant{
+      position:absolute;
+      width:6px;
+      height:6px;
+      background:var(--cyan);
+      border-radius:50%;
+      box-shadow:0 0 8px var(--cyan);
+      will-change:transform;
+      animation:antMove 15s linear infinite;
+    }
+
+    .ant::before{
+      content:'';
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+      transform:translate(-50%, -50%);
+      opacity:0.4;
+    }
+
+    @keyframes antMove{
+      0%{
+        offset-distance:0%;
+        opacity:0;
+      }
+      10%{
+        opacity:1;
+      }
+      90%{
+        opacity:1;
+      }
+      100%{
+        offset-distance:100%;
+        opacity:0;
+      }
+    }
+
+    /* Navbar */
+    nav{
+      position:fixed;
+      top:0;
+      left:0;
+      right:0;
+      z-index:1000;
+      padding:1.2rem 0;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background:transparent;
+    }
+    
+    nav.scrolled{
+      background:rgba(5,5,8,0.95);
+      backdrop-filter:blur(20px);
+      box-shadow:0 2px 20px rgba(0,0,0,0.3);
+    }
+    
+    .nav-container{
+      max-width:1400px;
+      margin:0 auto;
+      padding:0 2rem;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    
+    .logo-container{
+      display:flex;
+      align-items:center;
+      gap:0.8rem;
+      cursor:pointer;
+      transition:transform 0.3s ease;
+      z-index:1001;
+    }
+    
+    .logo-container:hover{
+      transform:translateY(-2px);
+    }
+    
+    .logo-isotipo{
+      width:40px;
+      height:40px;
+      object-fit:contain;
+      transition:filter 0.3s ease;
+    }
+    
+    .logo-container:hover .logo-isotipo{
+      filter:drop-shadow(0 0 12px var(--cyan));
+    }
+    
+    .logo-text{
+      font-size:1.4rem;
+      font-weight:800;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      letter-spacing:-0.5px;
+    }
+    
+    .nav-links{
+      display:flex;
+      gap:2.5rem;
+      list-style:none;
+    }
+    
+    .nav-links a{
+      color:var(--mist);
+      text-decoration:none;
+      font-weight:500;
+      font-size:0.95rem;
+      transition:all 0.3s ease;
+      position:relative;
+      padding:0.5rem 0;
+    }
+    
+    .nav-links a::after{
+      content:'';
+      position:absolute;
+      bottom:0;
+      left:0;
+      width:0;
+      height:2px;
+      background:linear-gradient(90deg, var(--cyan), var(--emerald));
+      transition:width 0.3s ease;
+    }
+    
+    .nav-links a:hover{
+      color:var(--ghost);
+    }
+    
+    .nav-links a:hover::after{
+      width:100%;
+    }
+
+    /* Mobile menu button */
+    .mobile-menu-btn{
+      display:none;
+      background:none;
+      border:none;
+      color:var(--ghost);
+      font-size:1.8rem;
+      cursor:pointer;
+      padding:0.5rem;
+      z-index:1001;
+      transition:transform 0.3s ease;
+    }
+
+    .mobile-menu-btn:active{
+      transform:scale(0.9);
+    }
+
+    /* Hero Section */
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      padding:8rem 2rem 4rem;
+      z-index:10;
+    }
+    
+    .hero-content{
+      max-width:1200px;
+      text-align:center;
+      position:relative;
+      z-index:10;
+    }
+    
+    .hero-tag{
+      display:inline-block;
+      padding:0.6rem 1.5rem;
+      background:rgba(34,211,238,0.08);
+      border:1px solid rgba(34,211,238,0.2);
+      border-radius:50px;
+      color:var(--cyan);
+      font-size:0.85rem;
+      font-weight:600;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      margin-bottom:2rem;
+      animation:fadeInUp 0.8s ease 0.2s both;
+    }
+    
+    h1{
+      font-size:clamp(2.5rem, 8vw, 5.5rem);
+      font-weight:800;
+      line-height:1.1;
+      margin-bottom:1.5rem;
+      animation:fadeInUp 0.8s ease 0.4s both;
+      letter-spacing:-2px;
+    }
+    
+    .gradient-text{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald), var(--amber));
+      background-size:200% 200%;
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      animation:gradientShift 5s ease infinite;
+    }
+    
+    @keyframes gradientShift{
+      0%,100%{background-position:0% 50%}
+      50%{background-position:100% 50%}
+    }
+    
+    .hero-subtitle{
+      font-size:clamp(1.1rem, 2.5vw, 1.4rem);
+      color:var(--mist);
+      max-width:700px;
+      margin:0 auto 3rem;
+      animation:fadeInUp 0.8s ease 0.6s both;
+      line-height:1.7;
+    }
+    
+    @keyframes fadeInUp{
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+    
+    .hero-cta{
+      display:flex;
+      gap:1.2rem;
+      justify-content:center;
+      flex-wrap:wrap;
+      animation:fadeInUp 0.8s ease 0.8s both;
+    }
+    
+    .btn{
+      padding:1rem 2.2rem;
+      border-radius:12px;
+      font-weight:600;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:0.7rem;
+      transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size:1rem;
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .btn::before{
+      content:'';
+      position:absolute;
+      top:50%;
+      left:50%;
+      width:0;
+      height:0;
+      border-radius:50%;
+      background:rgba(255,255,255,0.1);
+      transform:translate(-50%, -50%);
+      transition:width 0.6s ease, height 0.6s ease;
+    }
+    
+    .btn:hover::before{
+      width:300px;
+      height:300px;
+    }
+    
+    .btn-primary{
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      color:var(--noir);
+      box-shadow:0 8px 25px rgba(34,211,238,0.3);
+    }
+    
+    .btn-primary:hover{
+      transform:translateY(-3px);
+      box-shadow:0 12px 35px rgba(34,211,238,0.4);
+    }
+    
+    .btn-secondary{
+      background:rgba(255,255,255,0.05);
+      color:var(--ghost);
+      border:1px solid var(--border);
+      backdrop-filter:blur(10px);
+    }
+    
+    .btn-secondary:hover{
+      background:rgba(255,255,255,0.1);
+      border-color:rgba(34,211,238,0.3);
+      transform:translateY(-3px);
+    }
+
+    /* Hero particles */
+    .particle{
+      position:absolute;
+      width:8px;
+      height:8px;
+      background:var(--cyan);
+      border-radius:50%;
+      opacity:0.3;
+      will-change:transform;
+    }
+    
+    .particle:nth-child(1){
+      top:20%;
+      left:10%;
+      animation:particleBounce 6s ease-in-out infinite;
+    }
+    
+    .particle:nth-child(2){
+      top:40%;
+      right:15%;
+      animation:particleBounce 8s ease-in-out infinite;
+      background:var(--emerald);
+      animation-delay:1s;
+    }
+    
+    .particle:nth-child(3){
+      bottom:30%;
+      left:20%;
+      animation:particleBounce 7s ease-in-out infinite;
+      background:var(--amber);
+      animation-delay:2s;
+    }
+    
+    .particle:nth-child(4){
+      top:60%;
+      right:25%;
+      animation:particleBounce 9s ease-in-out infinite;
+      animation-delay:1.5s;
+    }
+    
+    @keyframes particleBounce{
+      0%,100%{
+        transform:translateY(0);
+      }
+      50%{
+        transform:translateY(-40px);
+      }
+    }
+
+    /* Sections */
+    section{
+      padding:6rem 2rem;
+      position:relative;
+      z-index:10;
+    }
+    
+    .section-header{
+      text-align:center;
+      margin-bottom:4rem;
+    }
+    
+    .section-tag{
+      display:inline-block;
+      padding:0.5rem 1.2rem;
+      background:rgba(34,211,238,0.08);
+      border:1px solid rgba(34,211,238,0.2);
+      border-radius:50px;
+      color:var(--cyan);
+      font-size:0.8rem;
+      font-weight:600;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      margin-bottom:1rem;
+    }
+    
+    h2{
+      font-size:clamp(2rem, 5vw, 3.5rem);
+      font-weight:800;
+      margin-bottom:1rem;
+      letter-spacing:-1px;
+    }
+    
+    .section-subtitle{
+      font-size:1.2rem;
+      color:var(--mist);
+      max-width:600px;
+      margin:0 auto;
+    }
+
+    /* Features Grid */
+    .features-grid{
+      max-width:1400px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+      gap:2rem;
+    }
+    
+    .feature-card{
+      background:rgba(255,255,255,0.02);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:2.5rem;
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .feature-card::before{
+      content:'';
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      height:3px;
+      background:linear-gradient(90deg, var(--cyan), var(--emerald));
+      transform:scaleX(0);
+      transform-origin:left;
+      transition:transform 0.4s ease;
+    }
+    
+    .feature-card:hover::before{
+      transform:scaleX(1);
+    }
+    
+    .feature-card:hover{
+      background:rgba(255,255,255,0.05);
+      border-color:rgba(34,211,238,0.3);
+      transform:translateY(-8px);
+      box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    .feature-icon{
+      width:60px;
+      height:60px;
+      background:rgba(34,211,238,0.1);
+      border-radius:16px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:1.5rem;
+      transition:all 0.3s ease;
+    }
+    
+    .feature-card:hover .feature-icon{
+      background:rgba(34,211,238,0.2);
+      transform:scale(1.1) rotate(5deg);
+    }
+    
+    .feature-icon svg{
+      width:28px;
+      height:28px;
+      color:var(--cyan);
+    }
+    
+    .feature-card h3{
+      font-size:1.4rem;
+      font-weight:700;
+      margin-bottom:0.8rem;
+      color:var(--ghost);
+    }
+    
+    .feature-card p{
+      color:var(--mist);
+      line-height:1.7;
+      font-size:0.95rem;
+    }
+
+    /* Stats Section */
+    .stats{
+      background:rgba(255,255,255,0.02);
+      border-top:1px solid var(--border);
+      border-bottom:1px solid var(--border);
+    }
+    
+    .stats-grid{
+      max-width:1200px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
+      gap:3rem;
+    }
+    
+    .stat-card{
+      text-align:center;
+      padding:2rem;
+      transition:transform 0.3s ease;
+    }
+    
+    .stat-card:hover{
+      transform:scale(1.05);
+    }
+    
+    .stat-number{
+      font-size:clamp(3rem, 6vw, 4.5rem);
+      font-weight:800;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:0.5rem;
+      letter-spacing:-2px;
+    }
+    
+    .stat-label{
+      color:var(--mist);
+      font-size:1.1rem;
+      font-weight:500;
+    }
+
+    /* Team Section */
+    .team-grid{
+      max-width:1200px;
+      margin:0 auto;
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:2rem;
+    }
+    
+    .team-card{
+      background:rgba(255,255,255,0.02);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:2rem;
+      text-align:center;
+      transition:all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .team-card:hover{
+      background:rgba(255,255,255,0.05);
+      border-color:rgba(34,211,238,0.3);
+      transform:translateY(-10px);
+      box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    }
+    
+    .team-photo{
+      width:120px;
+      height:120px;
+      margin:0 auto 1.5rem;
+      border-radius:50%;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      transition:transform 0.3s ease;
+    }
+    
+    .team-card:hover .team-photo{
+      transform:scale(1.1) rotate(5deg);
+    }
+    
+    .team-placeholder{
+      font-size:3rem;
+    }
+    
+    .team-name{
+      font-size:1.3rem;
+      font-weight:700;
+      margin-bottom:0.3rem;
+      color:var(--ghost);
+    }
+    
+    .team-role{
+      color:var(--cyan);
+      font-size:0.9rem;
+      font-weight:600;
+      margin-bottom:1rem;
+      text-transform:uppercase;
+      letter-spacing:1px;
+    }
+    
+    .team-bio{
+      color:var(--mist);
+      font-size:0.9rem;
+      line-height:1.6;
+      margin-bottom:1.5rem;
+    }
+    
+    .team-socials{
+      display:flex;
+      gap:1rem;
+      justify-content:center;
+    }
+    
+    .social-link{
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      background:rgba(34,211,238,0.1);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:all 0.3s ease;
+      color:var(--cyan);
+    }
+    
+    .social-link:hover{
+      background:var(--cyan);
+      color:var(--noir);
+      transform:translateY(-3px);
+    }
+    
+    .social-link svg{
+      width:18px;
+      height:18px;
+    }
+
+    /* CTA Section */
+    .cta-section{
+      padding:8rem 2rem;
+    }
+    
+    .cta-box{
+      max-width:900px;
+      margin:0 auto;
+      background:linear-gradient(135deg, rgba(34,211,238,0.08), rgba(16,185,129,0.08));
+      border:1px solid rgba(34,211,238,0.2);
+      border-radius:30px;
+      padding:4rem 3rem;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+    
+    .cta-box::before{
+      content:'';
+      position:absolute;
+      top:-50%;
+      right:-50%;
+      width:100%;
+      height:100%;
+      background:radial-gradient(circle, rgba(34,211,238,0.1), transparent);
+      animation:rotate 20s linear infinite;
+    }
+    
+    @keyframes rotate{
+      to{transform:rotate(360deg)}
+    }
+    
+    .cta-box h2{
+      position:relative;
+      z-index:1;
+      margin-bottom:1.5rem;
+    }
+    
+    .cta-box p{
+      position:relative;
+      z-index:1;
+      font-size:1.2rem;
+      color:var(--mist);
+      margin-bottom:2.5rem;
+    }
+    
+    .cta-group{
+      position:relative;
+      z-index:1;
+    }
+
+    /* Footer */
+    footer{
+      background:rgba(255,255,255,0.02);
+      border-top:1px solid var(--border);
+      padding:3rem 2rem;
+      position:relative;
+      z-index:10;
+    }
+    
+    .footer-content{
+      max-width:1200px;
+      margin:0 auto;
+      text-align:center;
+    }
+    
+    .footer-logo{
+      font-size:1.8rem;
+      font-weight:800;
+      background:linear-gradient(135deg, var(--cyan), var(--emerald));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      margin-bottom:1rem;
+    }
+    
+    .footer-text{
+      color:var(--mist);
+      margin-bottom:2rem;
+    }
+    
+    .footer-links{
+      list-style:none;
+      display:flex;
+      gap:2rem;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-bottom:2rem;
+    }
+    
+    .footer-links a{
+      color:var(--mist);
+      text-decoration:none;
+      transition:color 0.3s ease;
+    }
+    
+    .footer-links a:hover{
+      color:var(--cyan);
+    }
+    
+    .copyright{
+      color:var(--mist);
+      font-size:0.9rem;
+      opacity:0.6;
+    }
+
+    /* Reveal animations */
+    .reveal{
+      opacity:0;
+      transform:translateY(40px);
+      transition:all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    .reveal.active{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    /* ============================================
+       RESPONSIVE DESIGN - MOBILE FIRST
+       ============================================ */
+    
+    @media (max-width: 1024px){
+      .nav-container{
+        padding:0 1.5rem;
+      }
+
+      .features-grid{
+        grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+        gap:1.5rem;
+      }
+
+      .team-grid{
+        grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px){
+      /* Splash screen adjustments */
+      .splash-isotipo{
+        width:100px;
+        height:100px;
+      }
+
+      .splash-logotipo{
+        width:280px;
+      }
+
+      .splash-text{
+        font-size:11px;
+        letter-spacing:2px;
+      }
+
+      /* Mobile menu */
+      .mobile-menu-btn{
+        display:block;
+      }
+
+      .nav-links{
+        position:fixed;
+        top:0;
+        left:-100%;
+        width:80%;
+        max-width:350px;
+        height:100vh;
+        background:rgba(5,5,8,0.98);
+        backdrop-filter:blur(20px);
+        flex-direction:column;
+        padding:6rem 2rem 2rem;
+        gap:1.5rem;
+        transition:left 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        box-shadow:4px 0 30px rgba(0,0,0,0.5);
+        z-index:1000;
+        border-right:1px solid var(--border);
+      }
+
+      .nav-links.active{
+        left:0;
+      }
+
+      .nav-links li{
+        opacity:0;
+        transform:translateX(-30px);
+        transition:all 0.3s ease;
+      }
+
+      .nav-links.active li{
+        opacity:1;
+        transform:translateX(0);
+      }
+
+      .nav-links.active li:nth-child(1){transition-delay:0.1s}
+      .nav-links.active li:nth-child(2){transition-delay:0.2s}
+      .nav-links.active li:nth-child(3){transition-delay:0.3s}
+      .nav-links.active li:nth-child(4){transition-delay:0.4s}
+      .nav-links.active li:nth-child(5){transition-delay:0.5s}
+
+      .nav-links a{
+        font-size:1.2rem;
+        padding:1rem 0;
+        display:block;
+      }
+
+      /* Mobile overlay */
+      .nav-overlay{
+        position:fixed;
+        top:0;
+        left:0;
+        width:100%;
+        height:100vh;
+        background:rgba(0,0,0,0.7);
+        opacity:0;
+        pointer-events:none;
+        transition:opacity 0.3s ease;
+        z-index:999;
+      }
+
+      .nav-overlay.active{
+        opacity:1;
+        pointer-events:all;
+      }
+
+      /* Logo adjustments */
+      .logo-isotipo{
+        width:36px;
+        height:36px;
+      }
+
+      .logo-text{
+        font-size:1.2rem;
+      }
+
+      /* Hero section */
+      h1{
+        font-size:2.2rem;
+        line-height:1.2;
+        letter-spacing:-1px;
+      }
+
+      .hero{
+        min-height:90vh;
+        padding:6rem 1.5rem 3rem;
+      }
+
+      .hero-tag{
+        font-size:0.75rem;
+        padding:0.5rem 1.2rem;
+        margin-bottom:1.5rem;
+      }
+
+      .hero-subtitle{
+        font-size:1rem;
+        margin-bottom:2rem;
+      }
+
+      .hero-cta{
+        flex-direction:column;
+        gap:1rem;
+      }
+
+      .btn{
+        width:100%;
+        max-width:300px;
+        justify-content:center;
+        padding:1.1rem 2rem;
+      }
+
+      /* Sections */
+      section{
+        padding:4rem 1.5rem;
+      }
+
+      .section-header{
+        margin-bottom:2.5rem;
+      }
+
+      .section-tag{
+        font-size:0.75rem;
+        padding:0.4rem 1rem;
+      }
+
+      h2{
+        font-size:1.8rem;
+        margin-bottom:0.8rem;
+      }
+
+      .section-subtitle{
+        font-size:1rem;
+      }
+
+      /* Features grid */
+      .features-grid{
+        grid-template-columns:1fr;
+        gap:1.5rem;
+      }
+
+      .feature-card{
+        padding:2rem 1.5rem;
+      }
+
+      .feature-card h3{
+        font-size:1.2rem;
+      }
+
+      .feature-card p{
+        font-size:0.9rem;
+      }
+
+      /* Stats section */
+      .stats-grid{
+        grid-template-columns:repeat(2, 1fr);
+        gap:2rem;
+      }
+
+      .stat-card{
+        padding:1.5rem 1rem;
+      }
+
+      .stat-number{
+        font-size:2.5rem;
+      }
+
+      .stat-label{
+        font-size:0.95rem;
+      }
+
+      /* Team section */
+      .team-grid{
+        grid-template-columns:1fr;
+        gap:1.5rem;
+      }
+
+      .team-card{
+        padding:1.5rem;
+      }
+
+      .team-photo{
+        width:100px;
+        height:100px;
+      }
+
+      .team-name{
+        font-size:1.2rem;
+      }
+
+      .team-role{
+        font-size:0.85rem;
+      }
+
+      .team-bio{
+        font-size:0.85rem;
+      }
+
+      /* CTA section */
+      .cta-section{
+        padding:5rem 1.5rem;
+      }
+
+      .cta-box{
+        padding:2.5rem 1.5rem;
+        border-radius:20px;
+      }
+
+      .cta-box h2{
+        font-size:1.6rem;
+        margin-bottom:1rem;
+      }
+
+      .cta-box p{
+        font-size:1rem;
+        margin-bottom:2rem;
+      }
+
+      /* Footer */
+      footer{
+        padding:2.5rem 1.5rem;
+      }
+
+      .footer-logo{
+        font-size:1.5rem;
+      }
+
+      .footer-text{
+        font-size:0.9rem;
+      }
+
+      .footer-links{
+        gap:1.5rem;
+      }
+
+      .footer-links a{
+        font-size:0.9rem;
+      }
+
+      /* Particles - reduce on mobile for performance */
+      .particle{
+        width:6px;
+        height:6px;
+      }
+
+      .glow{
+        width:500px;
+        height:500px;
+        opacity:.15;
+      }
+    }
+
+    @media (max-width: 480px){
+      /* Extra small devices */
+      .nav-container{
+        padding:0 1rem;
+      }
+
+      h1{
+        font-size:1.8rem;
+      }
+
+      .hero{
+        padding:5rem 1rem 2rem;
+      }
+
+      section{
+        padding:3rem 1rem;
+      }
+
+      .stats-grid{
+        grid-template-columns:1fr;
+        gap:1.5rem;
+      }
+
+      .cta-box{
+        padding:2rem 1.2rem;
+      }
+
+      .btn{
+        font-size:0.9rem;
+        padding:1rem 1.5rem;
+      }
+    }
+
+    /* Landscape mode adjustments */
+    @media (max-height: 600px) and (orientation: landscape){
+      .hero{
+        min-height:auto;
+        padding:5rem 2rem 3rem;
+      }
+
+      .splash-screen{
+        padding:2rem;
+      }
+
+      .splash-isotipo{
+        width:80px;
+        height:80px;
+      }
+
+      .splash-logotipo{
+        width:240px;
+        margin-top:20px;
+      }
+    }
+
+    /* High DPI screens */
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi){
+      .logo-isotipo,
+      .splash-isotipo,
+      .splash-logotipo{
+        image-rendering:-webkit-optimize-contrast;
+      }
+    }
+
+    /* Dark mode support (optional enhancement) */
+    @media (prefers-color-scheme: dark){
+      /* Already optimized for dark mode */
+    }
+
+    /* Reduced motion preference */
+    @media (prefers-reduced-motion: reduce){
+      *,
+      *::before,
+      *::after{
+        animation-duration:0.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:0.01ms !important;
+      }
+
+      .splash-screen{
+        animation:none;
+        opacity:0;
+        pointer-events:none;
+      }
+
+      .main-content{
+        opacity:1;
+        animation:none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div class="splash-screen">
+    <img src="imagenes/isotipo.png" alt="BioFlow Isotipo" class="splash-isotipo"/>
+    
+    <img src="imagenes/logotipo.png" alt="BioFlow" class="splash-logotipo"/>
+    
+    <div class="splash-text">CARGANDO SISTEMA...</div>
+    
+    <div class="splash-particle"></div>
+    <div class="splash-particle"></div>
+    <div class="splash-particle"></div>
+    <div class="splash-particle"></div>
+  </div>
+
+  <!-- Efectos de fondo -->
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="glow glow-3"></div>
+
+  <!-- Canvas de partículas -->
+  <div class="particle-canvas" id="particleCanvas"></div>
+
+  <!-- Contenedor de hormigas -->
+  <div class="ant-container" id="antContainer"></div>
+
+  <!-- Overlay para mobile menu -->
+  <div class="nav-overlay" id="navOverlay"></div>
+
+  <!-- Contenido principal -->
+  <div class="main-content">
+    <!-- Navbar -->
+    <nav id="navbar">
+      <div class="nav-container">
+        <div class="logo-container">
+          <img src="imagenes/isotipo.png" alt="BioFlow" class="logo-isotipo"/>
+          <span class="logo-text">BioFlow</span>
+        </div>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menú">
+          ☰
+        </button>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#features">Características</a></li>
+          <li><a href="#stats">Resultados</a></li>
+          <li><a href="#equipo">Equipo</a></li>
+          <li><a href="#demo">Demo</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      
+      <div class="hero-content">
+        <span class="hero-tag">Algoritmos Bio-Inspirados</span>
+        <h1>
+          Optimización <span class="gradient-text">Inteligente</span><br/>
+          para tu Industria
+        </h1>
+        <p class="hero-subtitle">
+          Transforma tus procesos industriales con algoritmos adaptativos inspirados en la naturaleza. 
+          Eficiencia, sostenibilidad y resultados medibles.
+        </p>
+        <div class="hero-cta">
+          <a href="#demo" class="btn btn-primary">
+            <span>Ver Demo</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#features" class="btn btn-secondary">
+            <span>Conocer Más</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12l7 7 7-7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+      <div class="section-header reveal">
+        <span class="section-tag">Características</span>
+        <h2>Potenciado por <span class="gradient-text">Algoritmos Evolutivos</span></h2>
+        <p class="section-subtitle">
+          Nuestra plataforma combina lo mejor de la naturaleza con tecnología de vanguardia
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <h3>Colonia de Hormigas</h3>
+          <p>Optimización de rutas y logística inspirada en el comportamiento de colonias de hormigas para encontrar los caminos más eficientes.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v6m0 6v6M4.22 4.22l4.24 4.24m5.08 5.08l4.24 4.24M1 12h6m6 0h6M4.22 19.78l4.24-4.24m5.08-5.08l4.24-4.24"/>
+            </svg>
+          </div>
+          <h3>Algoritmos Genéticos</h3>
+          <p>Evolución continua de parámetros mediante selección natural, mutación y cruce para optimización multi-objetivo.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+              <line x1="12" y1="22.08" x2="12" y2="12"/>
+            </svg>
+          </div>
+          <h3>Enjambre de Partículas</h3>
+          <p>Búsqueda distribuida del espacio de soluciones mediante comportamiento colectivo de sistemas auto-organizados.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 3v18M3 9h18M3 15h18M15 3v18"/>
+            </svg>
+          </div>
+          <h3>Adaptación en Tiempo Real</h3>
+          <p>Sistema que aprende y se adapta continuamente a cambios en el entorno operativo sin intervención manual.</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+              <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+          </div>
+          <h3>Integración Industrial</h3>
+          <p>Compatible con sistemas SCADA, PLCs y protocolos industriales estándar (OPC UA, Modbus, MQTT).</p>
+        </div>
+
+        <div class="feature-card reveal">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <h3>Sostenibilidad</h3>
+          <p>Reducción de consumo energético y optimización de recursos mediante estrategias de eficiencia multi-objetivo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team Section -->
+    <section id="equipo">
+      <div class="section-header reveal">
+        <span class="section-tag">Nuestro Equipo</span>
+        <h2>Expertos en <span class="gradient-text">Bio-Computación</span></h2>
+        <p class="section-subtitle">
+          Un equipo multidisciplinario dedicado a revolucionar la optimización industrial
+        </p>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="imagenes/montse.jpeg" alt="Montserrat" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          </div>
+          <h3 class="team-name">Montserrat Ronquillo</h3>
+          <div class="team-role">Finanzas y Comercial</div>
+          <p class="team-bio">Ingeniera Industrial especializada en gestión financiera y desarrollo comercial para soluciones industriales.</p>
+          <div class="team-socials">
+            <a href="#" class="social-link" title="LinkedIn" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#" class="social-link" title="Email" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="imagenes/juanLuna.jpeg" alt="Juan Luna" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          </div>
+          <h3 class="team-name">Juan Luna</h3>
+          <div class="team-role">Desarrollo de Sensores</div>
+          <p class="team-bio">Ingeniero Eléctrico y Electrónico especializado en diseño de sensores e infraestructura para sistemas industriales.</p>
+          <div class="team-socials">
+            <a href="#" class="social-link" title="LinkedIn" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#" class="social-link" title="GitHub" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="imagenes/erik.jpeg" alt="Erik Esquinca" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          </div>
+          <h3 class="team-name">Erik Esquinca</h3>
+          <div class="team-role">Infraestructura IoT</div>
+          <p class="team-bio">Ingeniero Eléctrico y Electrónico experto en infraestructura IoT e integración de sistemas industriales.</p>
+          <div class="team-socials">
+            <a href="#" class="social-link" title="LinkedIn" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#" class="social-link" title="GitHub" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="imagenes/aldo.png" alt="Aldo Escamilla" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          </div>
+          <h3 class="team-name">Aldo Escamilla</h3>
+          <div class="team-role">Desarrollo de IA</div>
+          <p class="team-bio">Ingeniero en Inteligencia Artificial especializado en desarrollo de modelos y sistemas de toma de decisiones automatizada.</p>
+          <div class="team-socials">
+            <a href="#" class="social-link" title="LinkedIn" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#" class="social-link" title="GitHub" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="team-card">
+          <div class="team-photo">
+            <img src="imagenes/JuanEscutto.jpeg" alt="Juan Escutto" style="width:100%;height:100%;object-fit:cover;border-radius:50%;"/>
+          </div>
+          <h3 class="team-name">Juan Escutto</h3>
+          <div class="team-role">Infraestructura</div>
+          <p class="team-bio">Ingeniero Eléctrico y Electrónico enfocado en el desarrollo y optimización de infraestructura para sistemas industriales.</p>
+          <div class="team-socials">
+            <a href="#" class="social-link" title="LinkedIn" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.32 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.79M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
+              </svg>
+            </a>
+            <a href="#" class="social-link" title="GitHub" target="_blank">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats" id="stats">
+      <div class="section-header reveal">
+        <span class="section-tag">Resultados Comprobados</span>
+        <h2>Impacto <span class="gradient-text">Medible</span></h2>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card reveal">
+          <div class="stat-number">35%</div>
+          <div class="stat-label">Reducción de Costos</div>
+        </div>
+
+        <div class="stat-card reveal">
+          <div class="stat-number">2.5x</div>
+          <div class="stat-label">Mejora en Eficiencia</div>
+        </div>
+
+        <div class="stat-card reveal">
+          <div class="stat-number">99.7%</div>
+          <div class="stat-label">Disponibilidad</div>
+        </div>
+
+        <div class="stat-card reveal">
+          <div class="stat-number">24/7</div>
+          <div class="stat-label">Monitoreo Activo</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="demo">
+      <div class="cta-box reveal">
+        <h2>Experimenta el Futuro de la<br/><span class="gradient-text">Optimización Industrial</span></h2>
+        <p>Descubre cómo BioFlow puede transformar tus operaciones</p>
+        <div class="cta-group">
+          <a href="bioflow.html" class="btn btn-primary">
+            <span>Explorar Demo Interactiva</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-content">
+        <div class="footer-logo">BioFlow</div>
+        <p class="footer-text">Optimización adaptativa impulsada por algoritmos bio-inspirados</p>
+        <ul class="footer-links">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#features">Características</a></li>
+          <li><a href="#stats">Resultados</a></li>
+          <li><a href="#equipo">Equipo</a></li>
+          <li><a href="#demo">Demo</a></li>
+        </ul>
+        <p class="copyright">© 2026 BioFlow. Todos los derechos reservados.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ============================================
+    // OPTIMIZACIONES Y ANIMACIONES
+    // ============================================
+    
+    // Reducir motion para usuarios que lo prefieran
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    // ============================================
+    // MOBILE MENU
+    // ============================================
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const navLinks = document.getElementById('navLinks');
+    const navOverlay = document.getElementById('navOverlay');
+    let menuOpen = false;
+
+    function toggleMenu() {
+      menuOpen = !menuOpen;
+      navLinks.classList.toggle('active');
+      navOverlay.classList.toggle('active');
+      mobileMenuBtn.textContent = menuOpen ? '✕' : '☰';
+      
+      // Prevent body scroll when menu is open
+      document.body.style.overflow = menuOpen ? 'hidden' : '';
+    }
+
+    mobileMenuBtn.addEventListener('click', toggleMenu);
+    navOverlay.addEventListener('click', toggleMenu);
+
+    // Close menu when clicking on a link
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        if (menuOpen) {
+          toggleMenu();
+        }
+      });
+    });
+
+    // Close menu on resize to desktop
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 768 && menuOpen) {
+        toggleMenu();
+      }
+    });
+
+    // ============================================
+    // SISTEMA DE PARTÍCULAS OPTIMIZADO
+    // ============================================
+    function initParticleSystem() {
+      if (prefersReducedMotion) return;
+      
+      const particleCanvas = document.getElementById('particleCanvas');
+      const particleCount = window.innerWidth < 768 ? 15 : 40;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'floating-particle';
+        
+        // Posición inicial aleatoria
+        const startX = Math.random() * window.innerWidth;
+        const startY = Math.random() * window.innerHeight;
+        
+        // Movimiento aleatorio
+        const tx = (Math.random() - 0.5) * 400;
+        const ty = (Math.random() - 0.5) * 400;
+        
+        particle.style.left = startX + 'px';
+        particle.style.top = startY + 'px';
+        particle.style.setProperty('--tx', tx + 'px');
+        particle.style.setProperty('--ty', ty + 'px');
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particle.style.animationDuration = (15 + Math.random() * 10) + 's';
+        
+        // Colores aleatorios
+        const colors = ['#22d3ee', '#10b981', '#fbbf24'];
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        
+        particleCanvas.appendChild(particle);
+      }
+    }
+    
+    // ============================================
+    // SISTEMA DE HORMIGAS (ANT COLONY)
+    // ============================================
+    function initAntColony() {
+      if (prefersReducedMotion || window.innerWidth < 768) return;
+      
+      const antContainer = document.getElementById('antContainer');
+      const svgNS = 'http://www.w3.org/2000/svg';
+      
+      // Crear SVG para los caminos
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.style.position = 'absolute';
+      svg.style.top = '0';
+      svg.style.left = '0';
+      svg.style.width = '100%';
+      svg.style.height = '100%';
+      svg.style.pointerEvents = 'none';
+      antContainer.appendChild(svg);
+      
+      // Definir varios caminos
+      const paths = [
+        'M 10,20 Q 200,100 400,50 T 800,150',
+        'M 100,80 Q 300,10 600,100 T 900,80',
+        'M 50,150 Q 250,200 500,120 T 850,200',
+        'M 150,50 Q 400,150 700,80 T 950,150',
+        'M 80,120 Q 350,50 650,150 T 920,100'
+      ];
+      
+      const antCount = 15;
+      
+      paths.forEach((pathData, pathIndex) => {
+        // Crear camino visual
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', pathData);
+        path.classList.add('ant-path');
+        path.style.animationDelay = (pathIndex * 2) + 's';
+        svg.appendChild(path);
+        
+        // Crear hormigas para este camino
+        const antsPerPath = Math.ceil(antCount / paths.length);
+        for (let i = 0; i < antsPerPath; i++) {
+          const ant = document.createElement('div');
+          ant.className = 'ant';
+          
+          // Usar offset-path para seguir el camino SVG
+          ant.style.offsetPath = `path('${pathData}')`;
+          ant.style.animationDelay = (i * (15 / antsPerPath) + pathIndex * 0.5) + 's';
+          ant.style.animationDuration = (12 + Math.random() * 6) + 's';
+          
+          antContainer.appendChild(ant);
+        }
+      });
+    }
+    
+    // ============================================
+    // NAVBAR SCROLL EFFECT (Optimizado)
+    // ============================================
+    const navbar = document.getElementById('navbar');
+    let lastScrollY = window.scrollY;
+    let ticking = false;
+    
+    function updateNavbar() {
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+      ticking = false;
+    }
+    
+    window.addEventListener('scroll', () => {
+      lastScrollY = window.scrollY;
+      if (!ticking) {
+        window.requestAnimationFrame(updateNavbar);
+        ticking = true;
+      }
+    });
+    
+    // ============================================
+    // SMOOTH SCROLL
+    // ============================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+    
+    // ============================================
+    // INTERSECTION OBSERVER para reveals (Optimizado)
+    // ============================================
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+          // Dejar de observar una vez revelado para mejor rendimiento
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px'
+    });
+    
+    document.querySelectorAll('.reveal').forEach(element => {
+      revealObserver.observe(element);
+    });
+    
+    // ============================================
+    // TEAM CARDS ANIMATION (Optimizado)
+    // ============================================
+    const teamCards = document.querySelectorAll('.team-card');
+    
+    const teamObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, index * 100);
+          teamObserver.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.1
+    });
+    
+    teamCards.forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(40px)';
+      card.style.transition = 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+      teamObserver.observe(card);
+    });
+    
+    // ============================================
+    // LOGO CLICK
+    // ============================================
+    const logoContainer = document.querySelector('.logo-container');
+    logoContainer.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+    
+    // ============================================
+    // PARALLAX PARTICLES (Optimizado con RAF)
+    // ============================================
+    const heroParticles = document.querySelectorAll('.hero .particle');
+    let lastParallaxUpdate = 0;
+    
+    function updateParallax() {
+      const now = Date.now();
+      if (now - lastParallaxUpdate > 16) { // Limitar a ~60fps
+        const scrolled = window.pageYOffset;
+        heroParticles.forEach((particle, index) => {
+          const speed = 0.3 + (index * 0.1);
+          particle.style.transform = `translateY(${scrolled * speed}px)`;
+        });
+        lastParallaxUpdate = now;
+      }
+    }
+    
+    window.addEventListener('scroll', () => {
+      if (!prefersReducedMotion && window.innerWidth > 768) {
+        requestAnimationFrame(updateParallax);
+      }
+    });
+    
+    // ============================================
+    // INICIALIZACIÓN
+    // ============================================
+    document.addEventListener('DOMContentLoaded', () => {
+      initParticleSystem();
+      initAntColony();
+    });
+    
+    // Limpiar recursos al cambiar de página
+    window.addEventListener('beforeunload', () => {
+      revealObserver.disconnect();
+      teamObserver.disconnect();
+    });
+  </script>
+</body>
+</html>
